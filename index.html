@@ -1,0 +1,2144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>雾宅夜话 · 第八双筷子</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--paper:#f0e3c4;--gold:#dfb978;--green:#9ac9bd;--red:#f5977e;--ink:#101f23}
+body{margin:0;background:#091516;color:var(--paper);font:16px/1.65 "Microsoft YaHei","PingFang SC",sans-serif;overscroll-behavior:none;user-select:none}
+#game{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;position:relative;isolation:isolate}
+h1,h2,h3,.serif,button{font-family:KaiTi,STKaiti,"Songti SC",SimSun,serif}
+button{font-size:17px;line-height:1.4;letter-spacing:.05em;border:1px solid #b39e746e;border-radius:4px;color:var(--paper);background:#23363a;min-height:42px;padding:8px 15px;cursor:pointer;touch-action:manipulation}
+button:hover,button:focus-visible{border-color:var(--gold);filter:brightness(1.25)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default;filter:none}
+.primary{background:linear-gradient(#9e4237,#74281f);border-color:#da9771;color:#fff2d3}
+.fine{font-size:13px;color:#a5b9b5}
+b,.gold{color:var(--gold)}
+.red{color:var(--red)}
+.green{color:var(--green)}
+[hidden]{display:none!important}
+#title{position:absolute;inset:0;background:#122729}
+canvas{display:block;touch-action:none;width:100%;height:100%}
+#front{position:absolute;top:50%;left:16%;transform:translate(-50%,-50%);width:270px;text-align:center;display:flex;flex-direction:column;align-items:center}
+#front h1{font-weight:400;font-size:clamp(54px,10.4vh,114px);line-height:1.04;letter-spacing:.04em;margin:0;writing-mode:vertical-rl;text-shadow:0 4px 16px #051011;color:#f9eac7}
+#front .seal{font-size:15px;letter-spacing:.25em;padding:5px 2px 1px;border:1px solid #e98c72;color:#ffd5b7;background:#8e3027;position:absolute;top:24%;left:calc(50% + min(6.5vh,69px));writing-mode:vertical-rl}
+#front p{color:#d4c8ac;font-size:14px;letter-spacing:.11em;margin:2vh 0}
+#front button{width:170px;margin:4px;font-size:20px}
+#front .plain{font-size:15px;background:transparent;border:none;color:#d8c4a0}
+#head,#foot{display:flex;align-items:center;gap:12px;background:#122427;padding:9px clamp(9px,2vw,32px);z-index:2}
+#head{border-bottom:1px solid #645b45}
+#foot{border-top:1px solid #645b45}
+#day{font-size:22px;letter-spacing:.09em;color:#eed5a6}
+#stats{display:flex;align-items:center;gap:16px;font-size:14px}
+#meter{width:88px;height:5px;background:#405052;margin-top:2px}
+#meter div{height:100%;background:var(--green)}
+#watch{font: bold 19px monospace;color:#ffd799;white-space:nowrap}
+.spacer{flex:1}
+#field{position:relative;flex:1;min-height:0;background:#0c191b}
+#view{position:absolute;inset:0}
+#tip{pointer-events:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:9px 18px;text-align:center;width:max-content;max-width:94%;background:#0d2024ef;border:1px solid #b59a6d88;border-radius:5px;opacity:0;transition:opacity .2s}
+#goal{flex:1;font-size:15px;line-height:1.48}
+#action{min-width:146px}
+#mask{position:absolute;inset:0;background:#030d11a8;display:flex;align-items:center;justify-content:center;z-index:10;backdrop-filter:blur(3px);padding:12px}
+#panel{width:min(520px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:linear-gradient(145deg,#25383a,#101f23 72%);border:1px solid #b49867;outline:1px solid #9c8c6350;outline-offset:-6px;border-radius:5px;box-shadow:0 16px 85px #000a;padding:clamp(20px,3.5vw,34px)}
+#panel.sceneCard{width:min(636px,100%)}
+canvas.vignette{display:block;width:100%;height:auto;aspect-ratio:32/9;pointer-events:none;margin:0 0 15px;border:1px solid #ad946155;border-radius:2px}
+@media (max-height:560px){canvas.vignette{max-height:21vh;object-fit:cover}}
+@media(prefers-reduced-motion:no-preference){.vignette{animation:inkFade .52s ease-out both}@keyframes inkFade{from{opacity:.32;filter:brightness(.6)}to{opacity:1;filter:brightness(1)}}}
+#panel.wide{width:min(750px,100%)}
+#tag{font-size:13px;letter-spacing:.22em;color:var(--gold)}
+h2{font-size:29px;font-weight:400;letter-spacing:.06em;margin:4px 0 14px;border-bottom:1px solid #b19a6752;padding-bottom:9px}
+#copy{line-height:1.78;color:#d9ded2;user-select:text}
+p{margin:8px 0}
+#options{display:grid;gap:8px;margin-top:20px}
+#options button{text-align:left;padding:10px 15px;font-size:18px}
+#options button:only-child{text-align:center}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:7px;margin:12px 0}
+.rows button{font-family:inherit;font-size:14px;text-align:left;padding:10px;letter-spacing:normal}
+.rows .selected{border-color:#f0c37b;background:#544432}
+.note{border-left:2px solid var(--gold);padding:6px 12px;background:#080f122e;margin:12px 0;font-size:15px}
+#stick{display:none;position:absolute;bottom:12px;left:16px;touch-action:none;width:102px;height:102px;border:1px solid #ead6a679;border-radius:50%;background:#0d202684}
+#knob{position:absolute;width:44px;height:44px;border-radius:50%;left:28px;top:28px;background:#ead6a661;border:1px solid #ead6a685}
+@media(pointer:coarse){#stick{display:block}}
+@media(max-width:760px),(max-height:510px){
+ #day{font-size:16px;letter-spacing:0}#head,#foot{padding:6px;gap:6px}#stats{font-size:12px;gap:6px}#meter{width:50px}#watch{font-size:15px}
+ button{font-size:15px;padding:6px 9px;min-height:38px}
+ #goal{font-size:13px}#action{min-width:84px}#panel{font-size:15px}
+ #front{left:23%;width:176px}#front p{font-size:12px;letter-spacing:0}#front button{width:135px;font-size:17px}
+ #tip{font-size:13px}
+}
+@media(max-width:540px){
+ #foot{flex-wrap:wrap;justify-content:flex-end;padding-bottom:max(7px,env(safe-area-inset-bottom))}
+ #goal{flex:0 0 100%;padding:2px 5px}#action{flex:1}#front{left:29%}#front h1{font-size:min(9.2vh,20vw)}
+ #stats .count{display:none}#head button{font-size:14px;padding:5px 7px}#head{gap:4px}
+}
+@media(max-height:480px){#front h1{font-size:11vh}#front p{display:none}#front button{min-height:26px;padding:2px;margin:2px}#stick{transform:scale(.78);transform-origin:bottom left}}
+#panel.dialogue{width:min(565px,100%);padding:clamp(19px,3.3vw,30px)}
+.dialogue #heading{display:flex;align-items:center;gap:14px;margin:10px 0 13px;padding-bottom:12px;letter-spacing:.04em}
+.dialogue #heading span{font:14px "Microsoft YaHei",sans-serif;color:#b1c4bd;letter-spacing:0}
+.portrait{width:68px;height:68px;border-radius:50%;border:1px solid #bc9960;background:#1b2425}
+.said{font-size:14px;line-height:1.6;text-align:right;color:var(--gold);padding:0 0 5px 12%}
+.gesture{color:#afc3bd;font-size:14px;margin:2px 0 4px}
+.speech{color:#fff2d2;font-family:KaiTi,STKaiti,"Songti SC",serif;font-size:21px;line-height:1.6;margin:6px 0}
+.earned{color:#97cbbd;font-size:13px;letter-spacing:.02em}
+.dialogue #options{margin-top:14px;gap:7px}
+.dialogue #options button{font-size:17px;padding:10px 13px;background:#23383b;border-color:#97b4a653}
+.dialogue #options .primary{background:#79372c;border-color:#dc9d76}
+.dialogue #options .quiet{background:transparent;color:#adbfba;border-color:transparent;font:14px "Microsoft YaHei",sans-serif;text-align:center;padding:6px 10px;min-height:32px}
+.dialogue #options .proof{color:#ffdf9f;border-color:#a48048}
+@media(max-width:500px),(max-height:580px){
+.dialogue #tag{letter-spacing:.1em}.portrait{width:48px;height:48px}
+.dialogue #heading{font-size:24px;gap:10px;margin:6px 0 9px;padding-bottom:8px}
+.dialogue #heading span{font-size:12px}.speech{font-size:18px}
+.dialogue #options button{font-size:16px;padding:9px 11px;letter-spacing:.02em}
+}
+</style>
+</head>
+<body>
+<div id="game">
+<header id="head" hidden><div id="day" class="serif"></div><div id="stats"></div><div class="spacer"></div><button id="book">手记</button><button id="pause">暂停</button></header>
+<div id="field" hidden><canvas id="view"></canvas><div id="tip"></div><div id="stick"><div id="knob"></div></div></div>
+<footer id="foot" hidden><div id="goal"></div><button id="guide">引路</button><button id="extra"></button><button class="primary" id="action">交互</button></footer>
+<div id="title"><canvas id="art"></canvas><div id="front"><h1>雾宅夜话</h1><span class="seal">沈宅</span><p>七封寿帖　八双筷子</p><button id="resume" class="primary">续　行</button><button id="start">初入沈宅</button><button id="help" class="plain">游玩说明</button></div></div>
+<div id="mask" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><div id="tag"></div><h2 id="heading"></h2><div id="copy"></div><div id="options"></div></section></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const nums='零一二三四五六七八九十';
+const titles=['','隔墙有耳','替谁点睛','湖底花名册','两副嗓子','第八双筷子'];
+const orders=['',
+ '一人一封，数清银子。今夜守精舍，烛别灭，谁叫也别答。天亮我来点人。',
+ '偏厅领纸人。眼睛要亮，鞋要合脚，眉心一点朱砂。哪房出了岔子，就扣哪房的抚恤。',
+ '守灯的没回来。去湖心找他，把他捞上来的东西交给我。见红灯就靠过去，大声招呼，好叫人接你。',
+ '戏台四桌，都换上新供。持香迎客，别回头。锣声没收，谁叫你走也得守着。',
+ '少夫人上船，你掌桨。五鼓前回来。那件旧衣给我留下，叫她娘认出来，谁也担待不起。'
+];
+const limits=[0,90,110,120,125,120];
+const health=[0,100,100,100,80,60];
+const key='wuzhai.chopsticks.v2';
+// 敲窗、回应和鼓声由短暂衰减的振动合成。
+let soundOn=true,audioContext;
+// 脚步、木板、纸张与水声。在前台发出短声，遵循暂停页的音效开关。
+let noiseBed=null;
+function rustle(effect){
+ if(!soundOn||document.hidden||!window.AudioContext)return;
+ const config={step:[.11,410,.046],oar:[.46,950,.036],wood:[.19,265,.094],paper:[.26,2400,.026],rain:[1.3,1470,.017],gust:[1.8,460,.027],wash:[.83,610,.063]}[effect];
+ if(!config)return;
+ try{
+ const ac=audioContext??=new AudioContext();
+ if(ac.state==='suspended')ac.resume().catch(()=>{});
+ if(!noiseBed){
+ noiseBed=ac.createBuffer(1,Math.ceil(ac.sampleRate*1.95),ac.sampleRate);
+ const data=noiseBed.getChannelData(0);let z=105;
+ for(let i=0;i<data.length;i++){z=Math.imul(48271,z)>>>0;data[i]=z/2147483648-1}
+ }
+ const [length,cutoff,vol]=config,t=ac.currentTime;
+ const source=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
+ source.buffer=noiseBed;filter.type='lowpass';filter.frequency.setValueAtTime(cutoff*(1+Math.sin(ticks)*.18),t);
+ filter.frequency.exponentialRampToValueAtTime(cutoff*.39,t+length);
+ gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(vol,t+(length>.3?length*.28:.012));gain.gain.exponentialRampToValueAtTime(.0001,t+length);
+ source.connect(filter).connect(gain).connect(ac.destination);source.start(t);source.stop(t+length)
+ }catch{}
+}
+function soundscape(){
+ if(!soundOn||!audioContext||document.hidden)return;
+ const boat=world==='lake';
+ if(r.move&&(!r.nextStep||ticks>r.nextStep)){
+ rustle(boat?'oar':world==='hold'||world==='altar'?'wood':'step');
+ r.nextStep=ticks+(boat ? .89 : .39)
+ }
+ if(!r.nextAir||ticks>r.nextAir){
+ if(boat||world==='hold')rustle('wash');
+ else if(world==='yard')rustle(s.day===3?'rain':'gust');
+ r.nextAir=ticks+(s.day===3?1.35:4.3)
+ }
+}
+function glimpse(){
+ if(tipTime>0||!r.move||s.night||world!=='yard')return;
+ const moments=[null,[
+ ['gate','沈福已经把锁挂到了外面。钥匙还在转。'],
+ ['hall','三张椅子底下的水，流到了你的鞋边。'],
+ ['money','有人正把失踪那三位的工钱装回信封。']
+ ],[
+ ['well','缸口压了一块石板，板缝里还有湿头发。'],
+ ['west','风掀起窗纸，一排小鞋尖转了过来。']
+ ],[
+ ['dock','有人在水底打灯。岸上连个人影也没有。'],
+ ['yuan','隔着帘子，有人把最后两声又咽了回去。']
+ ],[
+ ['gate','老吴手里攥着块炭。地上画了半条船。'],
+ ['yuan','一颗银铃滚到门槛边，又叫人轻轻勾了回去。']
+ ],[
+ ['gate','栅栏下塞着一张纸，折痕都白了。'],
+ ['home',s.qing?'床脚多了一双鞋，两个鞋尖都朝着门。':'只剩你那铺床上还有被褥。'],
+ ['dock','湖心的鼓槌自己抬了起来。']
+ ]][s.day];
+ r.seen??={};
+ for(const [key,msg] of moments){
+ const [x,y]=places[key],d=Math.hypot(r.x-x,r.y-y);
+ if(!r.seen[key]&&d<133&&d>60&&!(key==='gate'&&has('bar'))){
+ r.seen[key]=true;toast(msg,2.8);return
+ }
+ }
+}
+function impact(kind,count=1){
+ if(!soundOn||!window.AudioContext)return;
+ try{
+ audioContext??=new AudioContext();
+ if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+ const drum=kind==='drum',duration=drum ? .8:.16;
+ for(let i=0;i<count;i++){
+ const t=audioContext.currentTime+i*(drum ? .44:.23);
+ const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+ osc.type=drum?'sine':'triangle';
+ osc.frequency.setValueAtTime(drum?135:345,t);
+ osc.frequency.exponentialRampToValueAtTime(drum?55:120,t+duration*.45);
+ gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(drum ? .17:.08,t+.007);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ osc.connect(gain).connect(audioContext.destination);osc.start(t);osc.stop(t+duration)
+ }
+ }catch{soundOn=false}
+}
+let memory=null,localOK=true;
+try{localStorage.setItem(key+'test','1');localStorage.removeItem(key+'test')}catch{localOK=false}
+function read(){
+ try{
+ const data=JSON.parse(localOK?localStorage.getItem(key):memory);
+ if(data && data.version===2 && [2,3,4].includes(data.knock) && [0,1,2,3].includes(data.hungry) && Number.isInteger(data.day) && data.day>=1 && data.day<=5 && Number.isInteger(data.ap) && data.ap>=0 && data.ap<=3 && [0,1,2].includes(data.lamp) && Array.isArray(data.cards) && data.cards.every(id=>Object.hasOwn(records,id)) && Array.isArray(data.links) && data.links.every(i=>Number.isInteger(i)&&!!pairs[i])){data.talk??={};return data}
+ }catch{}
+ return null;
+}
+function write(value){
+ memory=value?JSON.stringify(value):null;
+ if(localOK)try{if(value)localStorage.setItem(key,memory);else localStorage.removeItem(key)}catch{localOK=false;toast('仅在本次打开期间保存进度')}
+}
+let s=null, r=null, world='title', modal=false, exitPanel, tipTime=0, ticks=0;
+let keys={},stick={x:0,y:0},route=[],focusId=null,spots=[],camera={};
+function stop(){keys={};stick={x:0,y:0};$('knob').style.transform='';route=[]}
+function toast(msg,duration=3){$('tip').textContent=msg;$('tip').style.opacity=1;tipTime=duration}
+function lockBackground(value){for(const id of ['head','field','foot','title'])$(id).inert=value}
+function closePanel(){lockBackground(false);modal=false;$('mask').hidden=true;exitPanel=null;stop();hud()}
+function panel(tag,title,body,buttons,back,wide=false){
+ stop();lockBackground(true);modal=true;exitPanel=back;
+ $('mask').hidden=false;$('panel').className=wide?'wide':'';
+ $('tag').textContent=tag;$('heading').textContent=title;$('copy').innerHTML=body;
+ $('options').replaceChildren();
+ for(const [label,handler,type] of buttons){
+ const b=document.createElement('button');b.textContent=label;b.className=type||'';
+ b.onclick=()=>{if(!b.disabled){closePanel();handler?.();hud()}};
+ b.disabled=type==='disabled';$('options').append(b);
+ }
+ $('panel').scrollTop=0
+}
+function showTitle(){
+ world='title';s=null;r=null;closePanel();$('title').hidden=false;
+ for(const id of ['head','field','foot'])$(id).hidden=true;
+ const saved=read();$('resume').hidden=!saved;
+ if(saved)$('resume').textContent='续行 · 第'+nums[saved.day]+(saved.night?'夜':'日');
+ $('start').className=saved?'':'primary';drawTitle()
+}
+function help(back){
+ panel('行前须知','在沈宅活过五夜',`<p><b>走动</b>　点地面移动，点带名字的目标会自动走近。靠近后按底部红色按钮。也可用方向键或 WASD 移动，E 或空格交互，手机可拖左下摇杆。</p>
+ <p><b>白天</b>　每天 3 点。交谈时选你想说的话。留心对方没说完的地方，试着出示物证。只有标出点数的行动才扣点，随时可以离开，回来接着问。点「入夜」推进。</p>
+ <p><b>入夜</b>　管家会撒谎。看现场反应，善用白天的线索。绕开水坑和纸人，躲进金色灯圈。引路只带你走近目标，沿路仍有危险。</p>
+ <p><b>暂停</b>　Tab 打开手记，Esc 暂停。阅读弹窗时计时和敌人冻结。白天即时记录，夜里从当夜开头续玩。</p>
+ <p class="fine">${localOK?'进度保存在当前浏览器，请在原位置继续打开。':'浏览器未开放本地存储，进度仅本次有效。'}</p>`,[['明白了',back,'primary']],back)
+}
+$('help').onclick=()=>help(showTitle);
+$('start').onclick=()=>read()?panel('重新开始','另赴新约？','开始新一局会替换已有进度。',[['保留进度',showTitle],['开始新一局',begin,'primary']],showTitle):begin();
+$('resume').onclick=()=>{s=read();if(!s)return showTitle();if(s.night)night();else{morning(false);if(s.intro)opening()}};
+function begin(){
+ s={day:1,version:2,talk:{},night:false,ap:3,cards:['clothMark'],links:[],qing:true,deaths:0,secs:0,
+ lamp:Math.floor(Math.random()*3),knock:2+Math.floor(Math.random()*3),hungry:Math.floor(Math.random()*4),
+ report:'',patch:false,calledOut:false,belief:'',intro:'copy'};
+ write(s);morning(false);opening()
+}
+function opening(){
+ if(s.intro==='door')return arrival();
+ if(s.intro==='letter')return letter();
+ panel('序 · 一个月前　城南旧书铺','第二十五个名字',
+ '<p>你在旧书铺替人誊抄旧账。打烊前，来了个跑船的。十年前雾镇湖上翻了一条戏船，镇里要立碑，托你誊清这页亡人册。</p><p>前二十四个人，姓名、籍贯，一笔一画都还看得清。最后一格给水洇透了，只认得底下一点木字脚。</p><p>跑船的人搁下半个月的工钱。「照边上的红批抄。催得急，今夜就要。」</p>',
+ [['照红批，填上「绣」字',()=>signed('copied')],['搁笔，把这一格空下',()=>signed('blank')]]);
+ still('copy')
+}
+function signed(answer){
+ rustle('paper');
+ s.origin=answer;s.intro='letter';write(s);letter()
+}
+function letter(){
+ const voice=s.origin==='copied'?'「你写的是她的名字。那我的呢？」':'「那一格，能替我留着吗？」';
+ panel('序 · 三天前　无名请柬','信封里夹着半截旧衣',
+ '<p>一封请柬，一笔定金，刚好够交欠下的房租。请柬背面有一枚船行的朱印。跟上回那张亡人册上的一样，右下角缺了一块。</p><p>半夜，床边站着个浑身湿透的女人。她用食指沿着衣角数针脚。数到第二十五针，她抬起头。</p><p class="speech">'+voice+'</p><p>你连钱带帖寄回沈宅。次日天亮，原封不动的信又躺在枕下。你带上当时留下的底稿，买了去雾镇的第一张船票。</p>',
+ [['渡湖，跨过沈宅偏门',()=>{s.intro='door';write(s);arrival()},'primary']]);
+ still('window');impact('knock',2)
+}
+function arrival(){
+ panel('第一日 · 偏门落锁','七只碗，八双筷子',
+ '<p>雾镇沿湖而建，米、盐、棺木都走沈家的船。沿街铺面门前各挑一盏红灯。走到沈宅，灯笼成了对，门环上却还缠着白麻。</p><p>沈福把另一截旧衣披到你肩头。两边针脚一丝不差。「陪老夫人过个寿，住满五天。余款出门结。」</p><p>老周起身倒酒。老韩拿筷子指了指三张搭着湿衣的空椅子。「昨晚先到的三个，今早捞起来的。」</p><p>阿青在桌下扯扯你。「那双多出来的筷子，刚才还在我手边。现在怎么到你那儿去了？」</p>'+
+ '<div class="note">点「阿青」或用「引路」走近，按交谈或 E 回应。只有标了点数的行动才花时间。</div>'+
+ (localOK?'':'进度仅在本次打开时有效。'),[['进宅找阿青',()=>{delete s.intro;write(s);toast('喀哒。锁是从门外挂上的。')},'primary']]);
+ still('table')
+}
+function rememberInk(copied,blank,unknown=''){
+ return s.origin==='copied'?copied:s.origin==='blank'?blank:unknown
+}
+
+// 编号、开放日、地点、标题、浅查、手记、真相项。第 0 日为剧情记录。
+const clues=[
+ ['companion',0,'qing','阿青','她往你身边挪了一步，等你开口。',''],
+ ['clothMark',0,'home','残衣的接缝','','两截旧衣恰好接成一件。内里缝着别人的生辰，旁边有个小小的「替」字。'],
+ ['qing',1,'qing','阿青','她想知道，刚才在窗外答话的人是不是你。','和阿青试过了，窗外的东西循着烛光找人，还会跟着学舌。夜里被叫名就熄烛，别应声。来找人的先敲{暗号}下，屋里的人听全再回。'],
+ ['eye',1,'west','纸新郎','纸人披红，轿夫却都穿着重孝。','底座刻着「点睛者，替之」。纸新郎袍角的生辰，和我衣角的一模一样。'],
+ ['shoe',1,'shore','绣花鞋','鞋尖被剪掉了。泥里只留着半个脚印。','鞋底还缠着水草。岸上的湿印一直跟到断口，在没了鞋尖的地方停住。'],
+ ['book',1,'money','棠梨班饭账','一页饭钱，竟比三天的戏钱还贵。','十年前，开饭二十七份。二十四份大锅饭，另送三碗到妆房，碗底记着「绣」「棠」「沅」。最小那碗不放葱。'],
+ ['han',1,'home','老韩','他拿小刀拆衣角，拆一针，线就自己缝回去一针。','「沈家七口，一口配一个替身客。活的替他们住满五天，死了就由纸人接着坐。昨儿那三位，还得上席呢。」',[1]],
+ ['story',0,'hall','沈福的说法','','「棠梨班的阿绣失足落了水，旁人救她才翻的船。她是班主的亲闺女，做爹的总不会认错。」'],
+ ['yellow',2,'west','偏厅黄纸','昨天粘住的黄纸，叫潮气泡开了。','扎纸匠留了三行字。眼只描眶，描完蒙布。鞋小轻套，纸皮勿破。中指血一点眉心，莫溅身。'],
+ ['zhou',2,'zhou','老周的袖口','他说只碰过酒壶，袖口却落了纸灰。','老周声称修的是自己的鞋。锥尖缺了一半，断口却粘着湿纸浆。他叫我今晚摸一摸纸鞋的鞋尖。要是找到另一半，就能当面和他对质。'],
+ ['fire',2,'stage','四份供品','四只供盘里，有一只多了个泥手印。','第{供}桌的香烧得最快。桌下伸出几根小指头，在盘沿上急急敲了两下。先给这桌换供。'],
+ ['list',2,'dock','码头木桩','桩上钉着二十五枚登船名牌。','前二十四枚全是班里的人。末牌上层的「绣」字墨新，刮开，底下还有半个木字底。'],
+ ['wu',2,'gate','老吴的伤腿','年轻的扎纸匠一瘸一拐。镇上人随他师父，也叫他老吴。','老吴剪去鞋尖，湿印就停了。他当年回了岸上一声，隔着两条船也被抓伤。水里认鞋尖也认声音。'],
+ ['cycle',0,'hall','沈老爷的供词','','种、结、得、送，十年一轮。沈家借别人的寿，又想让七个替身接下讨寿的债。',[2]],
+ ['sail',3,'dock','老船工','老人拿桨搅浑一片倒影，叫你等。','「停桨。等水面平了，直的才是桩灯。船底有东西贴上来，就用船上的纸包封口。回来抓西边的缆绳，别等人拉。」'],
+ ['han2',3,'home','老韩的小刀','他把磨了三天的刀塞进精舍门缝，刀背朝外。','「假的会学你说话，学你敲门。让它先来。」刀鞘里夹着一张收条，沈福付他六份引客钱。'],
+ ['opera',3,'stage','迎客戏单','戏单正面只写角色，没写唱戏的人。','叫台上的花旦「阿绣」，无论谁唱。背面写着「供从旺处换，直进直退。持香点头，不应，不顾」。'],
+ ['tune',3,'yuan','厢房小调','门里有人把一句戏哼了两遍，第二遍故意空出最后两个音。','阿沅说，小时候她总唱不准结尾，娘就把最后两声留给她接。戏台上那一段，倒是从头唱到了尾。'],
+ ['bell',3,'well','小银铃','井石底下有截红绳。','铃肚里塞着湖泥，背面歪歪扭扭刻了个「沅」。铃舌缺了半边，摇一下，响两声。'],
+ ['bar',0,'gate','大舱的横木','','老吴亲眼见过，那晚还没起雾，大舱就从外面闩死了。最后托住他的是阿棠推进来的一块松木。'],
+ ['page',0,'dock','舱底残页','','二十五人领牌。末行「阿棠，代绣」。旁边另有一行小字「偷搭的孩子，没给牌，躲进货舱」。'],
+ ['audit',4,'money','重对饭账','把舱底残页压在账上，正好遮住二十五份饭钱。','二十四名班众和阿棠领牌。阿绣与十二岁的阿沅留在岸上。另有个孩子没吃这顿饭，也没领牌，却上了船。',[3]],
+ ['coffin',4,'west','空棺','棺头写「阿绣」。棺盖上连一个钉眼也没有。','棺中只放过一件旧衣。压在棺底的收据上写着「今收沈家银四十两，卖养女阿棠，顶亲女阿绣上船」。收款处是班主的拇印。',[5,6]],
+ ['collar',0,'home','旧衣领口','','领口原有个「棠」字，外面硬绣了个「绣」。两行八字隔着一层薄布。内襟还有个孩子写的「娘」字。那女人在你床头数的，正是这样的针脚。'],
+ ['sill',4,'hall','正厅门槛','门槛下有轻轻的抓挠声。一盏绿纸灯在门里亮起来。','门槛下埋着一根小辫，辫梢还系着求子的铜钱。工账上的日子比沉船早了十七年。绿灯照过的地方，积水悄悄退了。'],
+ ['family',4,'yuan','阿沅','她一手护着快足月的肚子，一手把礼单翻过来，写下自己的名字。','「我娘叫阿棠。船沉那天我十二。沈家把我寄养在外头，改了生辰，去年又把我嫁给二少爷。他下葬那天，他们才告诉我，娶我进门是要我替他们还债。」',[7]],
+ ['witness',4,'gate','老吴的证词','他盯着你袖口露出来的一角湿纸，手指蜷了起来。','「偷搭的就是我。领牌的二十五个人，一个没回来。阿绣站岸上，班主收了钱，推阿棠上了船。阿棠让我捎句话给岸上的闺女。我十年没敢去。」',[3,5]],
+ ['double',0,'stage','两副嗓子','','台上的纸花旦唱完了整句。湖上同时传来另一个声音，停在倒数第二个音上。那两个音，留给了另一个人。',[4]],
+ ['drum',5,'hall','正厅鼓令','鼓手在门后用指节敲桌沿。','一鼓离岸，二鼓停桨，三鼓勿近，四鼓接人返航，五鼓前靠岸。末尾有一行小字「送寿须母女不相认」。'],
+ ['blood',5,'gate','老吴捎的话','老吴把一张写了十年的纸条，折了又折。','「阿棠说，替我告诉阿沅，等娘回来，最后两声还归你。」他又说，血印一按，母女就能相认。接下来会怎样，他不敢打包票。'],
+ ['curse',5,'well','井石背面','碑底的刻痕终于露全了。','「借寿者，还寿。母识其女，寄寿归母，寄身即绝。」这十年寄在阿沅身上的寿一离身，她就会死。',[8]],
+ ['farewell',5,'yuan','阿沅的托付','她握着笔，把喜帖上「沈二少夫人」几个字划掉了。','「许沅。我随我娘姓。要是你出去，就把这两个字写进那本账里。别再让人拿个称呼顶了我。」',[7]],
+ ['tower',5,'shore','岸边石塔','塔前有一圈齐整的脚印。有人绕塔走过许多遍。','绕塔送魂的经文抄在纸上。念完，水上没有回应。厢房里阿沅轻轻哼了两声，塔底的水却往她那边流。'],
+ ['abbess',0,'hall','夜宴的空位','','净尘师太的鞋底渗出湖水。筷子尖上有个小小的「棠」字。'],
+ ['price',0,'dock','寄寿的代价','','母女相认，寄在阿沅身上的寿数就被收回。沈家的送寿礼会断，偏门会开，阿沅也会死。',[8]]
+];
+const records=Object.fromEntries(clues.map(c=>[c[0],c]));
+const pairs=[
+ ['clothMark','eye','我和纸新郎衣角的字相同。纸人替我，我替沈家。',1],
+ ['book','page','二十七份饭，二十五张牌。未领牌的两人在岸上，偷搭的孩子又是另外一个人。',3],
+ ['shoe','wu','鞋尖一断，湿印就停。它认得鞋尖和人声，黑暗里也找得到活人。'],
+ ['opera','tune','戏单上「阿绣」是台上的名字。阿沅只等那个肯把最后两声留给她的人。'],
+ ['collar','coffin','班主收了阿棠的身价，又叫她顶着亲女的名字去死。连空棺上都没留她的本名。'],
+ ['drum','blood','四鼓才接得到阿沅。沈家怕她认出母亲，所以要扣下旧衣。']
+];
+const has=id=>s.cards.includes(id);
+const taps=n=>n===2?'两':nums[n];
+const detail=id=>id==='bar'?records[id][5]+(s.crossing?.route==='seal'?'按封条的人拿指头补了朱印的缺角。旁人喊他福哥。':'门里有人想再看一眼岸上的孩子。外面说，少一个都开不了船。')+((r?.fuAnswer||s.fuAnswer)?' 沈福说过，「'+(r?.fuAnswer||s.fuAnswer)+'」':''):records[id][5].replace('{暗号}',taps(s.knock)).replace('{供}',nums[s.hungry+1]);
+function facts(){
+ const seen=new Set(s.cards.flatMap(id=>records[id][6]||[]));
+ for(const i of s.links)if(pairs[i][3])seen.add(pairs[i][3]);
+ return seen.size
+}
+function add(id){if(!has(id))s.cards.push(id)}
+function daily(){
+ const list=clues.filter(c=>c[1]===s.day);
+ if(s.day>1&&s.qing)list.push(records.companion);
+ for(const id of ['book','eye','shoe','yellow','opera','bell','audit','coffin']){
+ const card=records[id];
+ if(card[1]<s.day&&!has(id)&&!list.some(other=>other[2]===card[2]))list.push(card)
+ }
+ return list
+}
+function rows(entries){
+ const box=document.createElement('div');box.className='rows';
+ for(const [label,fn,sel] of entries){
+ const b=document.createElement('button');b.innerHTML=label;b.onclick=fn;if(sel)b.className='selected';box.append(b)
+ }
+ $('copy').append(box)
+}
+function testimony(){
+ if(!has('story'))return '';
+ const believed=s.belief==='信';
+ const note=!s.belief?'沈福说阿绣失足落水。':believed?'我当时信了沈福。':'我给「阿绣落水」打了个问号。';
+ if(has('coffin')||has('witness'))return '<div class="note">'+note+'<br><s>阿绣失足，全船施救。</s><br>新证据指向一笔买卖。上船的人是阿棠。</div>';
+ if(has('page'))return '<div class="note">'+note+'可残页上为什么写着「代绣」？</div>';
+ return '<div class="note">'+note+'</div>'
+}
+function notebook(selected=null,message=''){
+ rustle('paper');
+ const actions=[['收起手记',null,'primary']];
+ if(s.night&&!r.hint)actions.push([s.links.length?'循推论回忆 · 免费':'强行回忆 · 理智 −25',recall,!s.links.length&&r.hp<=25?'disabled':'']);
+ const line=s.night?'<div class="note">沈福　「'+orders[s.day]+'」</div>':'';
+ panel('手记 · 真相 '+facts()+'/8　推论 '+s.links.length+'/6','证词与物证',line+testimony()+
+ (s.report?'<p class="green">阿青 · '+s.report+'</p>':'')+
+ s.links.map(i=>'<p class="gold">◇ '+pairs[i][2]+'</p>').join('')+
+ '<p>'+(message||'点两张相关记录连线。推错可重试。推理成功后可免费回忆一次。')+'</p>'+
+ (s.cards.length?'':'<p>暂无记录。白天靠近调查点，深查后收录。</p>'),actions,closePanel,true);
+ rows(s.cards.slice().reverse().map(id=>['<b>'+records[id][3]+'</b><br>'+detail(id),()=>{
+ if(!selected||selected===id)return notebook(selected?null:id,selected?'':'已选「'+records[id][3]+'」，再点另一张。');
+ const i=pairs.findIndex(([a,b])=>a===selected&&b===id||b===selected&&a===id);
+ if(i<0)return notebook(null,'暂时找不到这两条记录的联系。');
+ if(!s.links.includes(i))s.links.push(i);
+ if(!s.night)write(s);
+ else{
+ const checkpoint=read();
+ if(checkpoint){checkpoint.links=s.links.slice();write(checkpoint)}
+ }
+ notebook(null,'推论已记录。夜间打开手记可随时查看。')
+ },selected===id]))
+}
+function recall(){
+ r.hint=true;if(!s.links.length)hurt(25);
+ const finalHint=['escape','rescue'].includes(r.step)?'别跟水里的喊声走。精舍在西南，偏门在西墙。救人后可以贴着金色灯笼走。':'旧衣在精舍床下。留意船头的鼓令，手记里找找老吴说过什么。';
+ panel(s.links.length?'推论 · 免费回忆':'回忆 · 理智 −25','想起一件事',[
+ '','灭的是屋里的烛。先移走烛台，再叫阿青自己敲。人已在屋里，门外又是谁？',
+ '描眼眶、蒙布、轻套小鞋、中指血点眉。检查鞋口。回程放下廊帘。',
+ '松开方向，等水静，倒影笔直的才是桩灯。纸包能封口，靠岸自己抓缆。',
+ '第'+nums[s.hungry+1]+'桌最急。沿直道换供。身后叫你也别回头。叫来人自己先敲暗号。',
+ finalHint][s.day],[['继续',null,'primary']],closePanel)
+}
+function inspect(c){
+ const [id,,,name,look]=c;
+ if(has(id))return panel('已记录 · 免费重读',name,detail(id),[['离开']],closePanel);
+ const action=s.ap?'深入调查 · 1 点':'今日行动点已用完';
+ panel('浅查 · 免费　剩余 '+s.ap+' 点',name,look+'<p class="fine">深查后收入手记。证物可以拿给人辨认。</p>',
+ [[action,()=>{
+ s.ap--;add(id);
+ let extra='';
+ if(id==='coffin'){
+ add('collar');
+ extra='<p>'+detail('collar')+'</p><p>'+(s.day===4?'老韩把旧衣裹好。「我替你藏在精舍床下。你别让我拿着它过夜。」':'棺里只剩了收据。老韩早把衣裳藏到了精舍床下。')+'</p><p class="green">手记已更正沈福的说法。</p>';
+ }
+ if(id==='audit'&&has('book'))extra='<p>她们那天都吃了饭，只有阿棠没把碗还回来。</p>';
+ write(s);buildSpots();focusId=null;
+ const hints={eye:'纸新郎的生辰，老韩认得吗？',shoe:'偏门外的扎纸匠也许知道鞋尖是怎么回事。',bell:'厢房里的人能认出这个「沅」字吗？',coffin:'带着收据去问偏门外的老吴。',drum:'拿这一句去问问老吴，或等入夜时质问管家。'};
+ panel('收入手记 · 剩余 '+s.ap+' 点',name,detail(id)+extra+(hints[id]?'<div class="note">'+hints[id]+'</div>':''),[['记下了',null,'primary']],closePanel)
+ },s.ap?'primary':'disabled'],['先离开']],closePanel)
+}
+function openTalk(id){
+ if(id==='companion')return companion();
+ talk(id)
+}
+// 对话节点给出人物此刻的回应，只有完成对应话题才记录证词。
+const cast={
+ tang:['阿棠','棠梨班花旦','#a43e36'],
+ qing:['阿青','同住精舍的客人','#498e82'],
+ han:['老韩','带路人','#796c55'],
+ zhou:['老周','同席的客人','#855342'],
+ wu:['老吴','扎纸匠','#496881'],
+ sail:['老船工','沈家船工','#52706f'],
+ yuan:['阿沅','沈家少夫人','#a45e53'],
+ fu:['沈福','沈宅管家','#655474'],
+ lord:['沈老爷','沈家家主','#774337']
+};
+const people={
+ qing:'qing',han:'han',zhou:'zhou',wu:'wu',sail:'sail',han2:'han',
+ tune:'yuan',family:'yuan',witness:'wu',blood:'wu',farewell:'yuan',companion:'qing'
+};
+function face(who){
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=192;canvas.className='portrait';
+ const ctx=canvas.getContext('2d');ctx.scale(2,2);
+ const woman=['qing','yuan','tang'].includes(who),old=['han','sail','lord'].includes(who);
+ const robe=cast[who][2],hair=old?'#4a4840':'#171d20';
+ const skin=woman?'#e8bd95':old?'#b98a64':'#cc9871';
+ function oval(x,y,w,h,color){
+ ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill()
+ }
+ function stroke(color,width,...points){
+ ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);
+ ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke()
+ }
+ oval(48,48,48,48,'#14272c');oval(46,41,34,34,robe+'88');
+ if(woman){
+ oval(48,54,24,34,hair);
+ oval(who==='qing'?32:51,18,12,12,hair);
+ stroke('#d7a65f',2,[26,23],[67,13]);oval(67,13,3,3,'#dd9858')
+ }
+ oval(48,100,43,28,robe);oval(48,71,11,12,skin);
+ stroke('#d4b990',5,[26,77],[53,95]);stroke('#ebd9ba',5,[69,76],[41,97]);
+ oval(48,41,24,26,hair);
+ oval(48,47,who==='zhou'?24:20,26,skin);
+ oval(42,45,13,22,'#fff0c217');
+ if(woman){
+ stroke(hair,6,[29,46],[38,33],[44,24],[63,37],[68,48]);
+ oval(29,60,2,4,'#f4cd7c');oval(67,60,2,4,'#f4cd7c')
+ }else if(who==='sail'||who==='wu'){
+ stroke('#a48850',5,[12,32],[48,13],[84,32],[12,32]);stroke('#362d20',2,[10,34],[86,34])
+ }else{
+ oval(48,26,23,11,hair);
+ if(who==='fu'||who==='lord'){oval(48,21,25,12,'#292932');oval(48,22,4,4,'#d6a455')}
+ }
+ for(const side of [-1,1]){
+ const x=48+side*9;
+ stroke(hair,1.8,[x-5,42-side],[x+4,42+side]);oval(x,48,3,1.9,'#2b2420');
+ if(old)stroke('#865e48',1,[x,52],[x+side*6,51])
+ }
+ stroke('#a27358',1.3,[48,49],[46,56],[50,56]);
+ stroke(woman?'#a34336':'#693e34',1.6,[43,62],[48,63],[53,62]);
+ if(old||who==='zhou'||who==='fu'){
+ stroke(hair,3,[36,62],[44,59],[48,60],[52,59],[60,62]);
+ if(old)stroke(hair,6,[34,62],[48,who==='lord'?81:72],[62,62])
+ }
+ if(who==='qing')oval(59,55,1,1,'#663c2b');
+ $('heading').prepend(canvas)
+}
+function speak(who,where,reply,gesture,line,choices,back,after=''){
+ const [name,role]=cast[who];
+ const previous=reply?'<div class="said">你　'+reply+'</div>':'';
+ const action=gesture?'<p class="gesture">'+gesture+'</p>':'';
+ panel(where,name,previous+action+'<p class="speech">「'+line+'」</p>'+after,choices,back);
+ $('panel').classList.add('dialogue');
+ const descriptor=document.createElement('span');descriptor.textContent=role;
+ $('heading').append(descriptor);face(who)
+}
+// 选定要花时间的行动后才扣点。反问、回访、出示物证和改变说法都免费。
+function lineOf(gesture,line,...choices){return {gesture,line,choices:choices.filter(Boolean)}}
+function learned(gesture,line,...choices){return {...lineOf(gesture,line,...choices),record:true}}
+const talkTrees={
+ qing:()=>({
+ start:lineOf('她拇指上烫了个小泡，指甲缝里还有没抠干净的白蜡。','我问你件事。刚才我在精舍里喊你，窗外答了声“哎”。你那时候在哪儿？',
+ ['我一直在院里。答话的人长什么样？','face'],
+ ['你手背烫红了。先拿茶水凉一凉。','burn'],
+ ['你怎么知道我的名字？','name']),
+ name:lineOf('她翻开寿帖的背面。','七个人的名字都写在这儿呢。可我小名只有我娘叫，窗外那个也知道。你是真没去过？',
+ ['没去过。它还说什么了？','face'],['你碰翻蜡烛的时候，它也在？','burn']),
+ face:lineOf('阿青拿指甲轻轻叩了一下碗。','隔着窗纸，看不见。它在东窗敲，一挪眼就跑西窗去了。我都没动地方。你说，外头会不会站了两个？',
+ ['你没动，那屋里有什么动了？','wax'],['我去喊一声，看几个人答。','echo']),
+ burn:lineOf('她这才肯把握紧的手松开。','多谢。我端着烛台找门闩，窗上突然多了根手指头。吓得我一抖，蜡全洒手上了。奇怪，我往左，它也往左。',
+ ['它怎么隔着窗知道你往哪走？','wax'],['门外那声“哎”，真像我吗？','echo']),
+ echo:lineOf('她一把压住你的手腕。','别喊！我说什么，它就学什么。后来我憋着不吭声，它还在跟着我敲。你想想，屋里还有什么能透到窗外？',
+ ['烛光。你端着灯走的时候，影子也在动。','wax']),
+ wax:lineOf('她看了一眼自己的手，又看了一眼桌上的烛台。','可我和烛台一块儿动，怎么知道它跟的是谁？你陪我试一回。我一个人……我不想再进那屋。', 
+ ['我去挪烛台，你站在原地。','trial','time'],['我走几步，你把烛台放着别碰。','stay','time']),
+ trial:lineOf('你用竹竿把烛台推向西窗。东窗的敲击声停了，西窗纸上鼓起一根指头。','我离它这么近，它理都没理我。要是夜里又来叫你呢？',
+ ['先吹灯。也别让它学到我们的声音。','pact'],['把灯举高，看清它的脸。','glare']),
+ stay:lineOf('你从左走到右，窗上的指头仍敲着同一处亮斑。','它根本没跟你走。那万一你来找我，我怎么敢开门？',
+ ['先灭烛，隔墙敲个只有咱俩知道的暗号。','pact'],['我喊你的小名。','glare']),
+ glare:lineOf('她用手拢住火，窗外的敲声也跟着轻了。','它认得亮，还会学舌。你让我凭什么认出你呀？',
+ ['咱们约个手势，隔墙也能使的那种。','pact']),
+ pact:lineOf('阿青把你的手按在两屋之间的隔板上。','这儿听得清。来找人的先敲，屋里的人等着听。咱们约几下？',
+ ...[2,3,4].map(n=>['敲'+taps(n)+'下。听全了再回。','agreed','',n])),
+ agreed:learned('她照着你选的节奏，在你手心轻轻敲了'+taps(s.knock)+'下。','好。敲'+taps(s.knock)+'下。它只能跟着学，你可别先教它。今晚我要是说了什么怪话……你再听听我的手。')
+ }),
+ han:()=>({
+ start:lineOf('老韩用小刀挑开衣角的一针。线头在他指缝里蠕动，自己缝了回去。','帮我挡一下。沈福又往这边看了。你要问我能不能出去，省省口水。',
+ ['我替你挡着。你拆的是什么？','seam'],['你带我们来，怎么连门都出不去？','money'],
+ has('eye')&&['给他看纸新郎袍角的拓样。','match']),
+ money:lineOf('他把刀往袖口里一收。','我是帮人送了几封信。送信的知道里头写的什么吗？你要真想走，先弄明白那身衣服算谁的。',
+ ['我这件大了两号，倒像沈老爷的尺寸。','seam'],['你那封信又是谁送的？','secret']),
+ secret:lineOf('他眼角一抽。','我的钱是亲手领的。领完才知道，也有我一份。你把自己的衣角翻过来。',['摊开衣角，指着那个「替」字。','seam']),
+ seam:lineOf('他把你们俩的衣角叠起来。两个「替」字分毫不差。','七张帖子，七件衣裳。再想想偏厅那排纸人。你猜死了的那三位，今儿能不能缺席？',
+ ['把七张席签和衣角的生辰挨个对过。','seats','time'],
+ has('eye')&&['我见过纸新郎，它袍角的字和我的一样。','match']),
+ match:lineOf('老韩把拓样转了半圈。','一样就对了。你要是死了，坐你那位子的就是它。可你活着的时候，占的又是谁的位子？',
+ ['和他去正厅，把七份寿帖摆到席签旁。','seats','time']),
+ seats:lineOf('席签写的全是沈家人的名字。你自己的那行生辰，正对着沈老爷。','你这五天要替谁吃饭、替谁睡觉，心里有数了？',
+ ['到第五夜，该落在沈老爷头上的事，也由我接？','done'],['把衣裳烧了能断干净吗？','fire']),
+ fire:lineOf('他摊开掌心，给你看一道烫疤。','试过了。衣角一点没焦，我倒落了个记号。人要是没了，他们还有后手。',
+ ['留在饭桌的那三只碗，是给纸人备的？','done']),
+ done:learned('老韩把席签一一放回原处。','沈家七口，七个替身客。你替他挡灾，纸人替你占席。夜里真被堵住，就躲到廊下的金灯里。纸人见了主家的灯，得让路。')
+ }),
+ zhou:()=>({
+ start:lineOf('他把一只满杯推到你面前，自己那杯还是干的。','喝点。昨儿我一沾枕头就睡死了。你们可好，半夜又哭又叫的，我都替你捏了把汗。', 
+ ['你昨晚不是早睡了吗？怎么知道我屋里有动静？','sleep'],
+ ['你袖口怎么沾了纸灰？','deny'],
+ s.reportKey===2&&['阿青看见你从偏厅出来。去找谁了？','seen']),
+ sleep:lineOf('老周把壶嘴转了个方向。','我、我去门口看过。前天那仨一咽气，外头就消停了。昨晚又闹，我也得替自己想想。', 
+ ['你说的办法，跟偏厅那些纸人有关？','deny'],['我陪你喝。先把袖子挽起来，别沾了酒。','cup','time']),
+ deny:lineOf('他把袖口往掌心里卷。','烧纸那人倒在缸边，是我帮着抬的。沾点灰也犯忌讳？',
+ ['可那灰是白的，里头还有没干的浆糊。','seen'],
+ ['我没说你犯忌讳。来，你先喝。','cup','time']),
+ seen:lineOf('他抬起右手，左手仍藏在桌底。','我替他们扶了一把，免得倒了。就碰了下纸人的背，没动鞋。',
+ ['我可没提鞋。陪他坐一会儿，等他放松。','slip','time'],
+ ['你果然要害我！','deflect']),
+ deflect:lineOf('他拔高嗓门，把旁人的目光都招了过来。','都听见了吧？我好心请人喝酒，倒要遭人诬赖！',
+ ['给他斟满一杯，压低声音给他个台阶下。','cup','time']),
+ cup:lineOf('老周端起杯子，手肘碰出一声脆响。他伸手去捂左袖。','我带点修鞋的家伙，也得跟你报备？',
+ ['我的鞋正好开线了。借我用用？','slip'],['你平常替谁修鞋？','seen']),
+ slip:lineOf('一把缺了半边尖的锥子滚到桌上。断口粘着一丝白纸。','我手重，前些天扎断了。你别摸，扎手。', 
+ ['刚断的茬还沾着湿浆。另一半留在哪只鞋里了？','done'],
+ ['你的鞋是皮的，锥尖怎么粘着纸？','done']),
+ done:learned('他把锥子夺回去，酒也不劝了。','你少管我的事。到了晚上，你要真那么爱惜自个儿的命，就把自己那双小鞋里外都摸一遍。尤其是鞋尖。')
+ }),
+ wu:()=>({
+ start:lineOf('偏门外的年轻人把裤管往下扯，盖住一道旧伤。','看够没有？他们喊我老吴，是跟着我师父喊的。我没那么老。', 
+ ['别误会。你的鞋怎么少了半截？','toe'],['你腿上的印子，像是被人抓过。','scar'],
+ has('shoe')&&['把断了尖的绣花鞋递出栅栏。','show']),
+ scar:lineOf('他把手搭在膝头。','十年前我十二岁。明明船都离岸了，我不过回了岸上一声，脚底就凉了。你说它怎么找着我的？',
+ ['顺着你答话的声音？','toe'],['当时船上有谁？','hide']),
+ hide:lineOf('他的指节捏得发白。','别在这地方问人名。手里要是有东西，你拿给我看。没有，就只说鞋。',
+ ['你的鞋尖也剪掉了？','toe']),
+ show:lineOf('他只肯捏住鞋跟。','这刀口是我师父剪的。你捡到它时，脚印一直跟到哪儿？',
+ ['断口那儿。再往前就没有了。','test','time'],['我光顾看鞋了。','toe']),
+ toe:lineOf('他拿出一双刚扎好的纸鞋，鞋尖朝着水洼。','看我这条腿你就明白了。敢不敢陪我走两步？',
+ ['沿着岸走，留意纸鞋底下的水。','test','time']),
+ test:lineOf('纸鞋一朝前，水洼里就多出一双湿印。老吴剪掉鞋尖，湿印停了。水里有人喊你过去。','还想试一回？它现在看不见鞋尖了。', 
+ ['别应。你腿上那道伤，也是因为你答了话？','done'],
+ ['替我问它在喊谁。','warning']),
+ warning:lineOf('他把纸鞋塞回怀里。','我才不替你答。你再想一想，眼睛看不着，耳朵可还在呢。',[ '把鞋收回去，一声不吭地退开。','done']),
+ done:learned('他低头摸了摸伤腿。','看鞋尖，听人声。十年前我十二岁。那晚我应了一声，它隔着两条船都抓住了我。夜里别踩水，更别搭腔。')
+ }),
+ sail:()=>({
+ start:lineOf('船工把缆绳绕了两圈，眼睛始终盯着水。','谁遣你来的？又叫你瞧见红灯就过去？上一趟那人到现在都没还我桨。', 
+ ['灯有好几盏，守灯的在谁那儿？','lamp'],
+ ['我替他把桨捎回来。你得先教我怎么活着回岸。','rope'],
+ has('wu')&&['老吴说水里听得见人声。那怎么喊船？','quiet']),
+ lamp:lineOf('他把一盏灯挑到桩头，又拿桨在水里搅了一圈。','岸上我只点过这一盏。喏，告诉我，它在水里是哪一盏？',
+ ['帮他拉住船，等水静下来。','still','time'],['挑最亮的那盏。','bright']),
+ bright:lineOf('老人把灯芯挑亮，又掐暗。','亮不亮，是挑灯的人说了算。连灯都能点，你说它会不会也招手？',
+ ['我不看灯芯，等水纹散了再看影子。','still','time']),
+ rope:lineOf('他把你伸出去的手拍开，塞给你一截粗麻绳。','先记着，回来抓西头这根缆绳。岸上谁伸手拉你都别信。现在你告诉我，出去认得路吗？',
+ ['你拿桨搅水，是要我看什么？','lamp'],['夜里我能喊人吗？','quiet']),
+ quiet:lineOf('老人指了指船板底下的纸包。','不用喊。贴船的东西听得见。要找活人，眼睛得往下看。', 
+ ['我来稳住船，你把灯再挑高一点。','still','time']),
+ still:lineOf('风停了。水里有三道红影。两道往一侧斜，剩下一道从桩头直垂到水里。','假如别处也有灯，都有人跟你招手，你把缆绳抛给谁？',
+ ['抛向倒影和灯连成直线的木桩。','test'],['抛向离人影最近的那盏。','bright']),
+ test:lineOf('他接住绳子，又从船底敲了两下。','这回有东西贴着你船底了。老头子我在岸边喊你一声，你答不答？',
+ ['不答。船板下那包东西是做什么用的？','done'],['我小声告诉你我在哪。','quiet']),
+ done:learned('他把桨交到你手里。','坟土，包上写着封口。贴船时闭紧嘴，慢划。记住了，停桨看直影，回来抓西头的绳。那根桨，捞不着就算了。')
+ }),
+ han2:()=>({
+ start:lineOf('老韩把小刀塞进精舍门缝。刀鞘里滑出一张折得很窄的纸。','别捡。几个小钱的账，跟你没关系。', 
+ ['那刀为什么要留在门缝里？','knife'],['沈福的印我认得。你替他做什么？','fee'],
+ s.origin&&[rememberInk('上个月让我写下「绣」字的人，也是你领来的？','那页没抄完的亡人册，怎么跟我的寿帖盖着同一枚印？'),'rent'],
+ s.calledOut&&['老周把鞋扎破了，你在旁边，怎么一句话也不说？','silent']),
+ rent:lineOf('老韩下意识地报出了你每月的房钱。一文不差。','跑船的是我外甥。掌柜催你交租，隔了两排书架，他都听见了。沈福说，写字的人见过那页纸，把他也请来。',
+ ['那晚的窗户，是他故意给她照亮的？','inkFee'],['你收了多少？','fee']),
+ inkFee:lineOf('老韩拿刀尖把纸条挑回自己脚边。',rememberInk('沈福说，水下有个女人年年回来问名字。帮她改过名字的人，叫她认一回，兴许就不再找他。','沈福说，碑上空一格，她就得回来问一回。你是最后碰过那页纸的人。到时她找你，他躲得过。')+'我问他，写字的要是不来呢？他说，房钱一分也别少给。',
+ ['这也是你留这把刀的缘故？','knife'],['把收条给我。','fee']),
+ knife:lineOf('他把刀背朝外转了半圈。','门外的东西会学你喊，会学你敲。你要是认错了人，我至少能割断扯你的纸绳。', 
+ ['你既然肯救人，为什么不让我看那张纸？','fee'],['帮他卡好刀，趁机把收条展开。','paper','time']),
+ silent:lineOf('他用拇指抹了抹刀刃。','替他说话得罪你，替你说话得罪他。等第五夜过去，你们恨我一个也不迟。',
+ ['我们为什么都会恨你？','fee']),
+ fee:lineOf('他把收条踩在脚下。','沈福说客人来齐就结清。我也有一家子要吃饭的。你替我把门望一望，我给你看。', 
+ ['站到回廊口，等下人走远。','paper','time']),
+ paper:lineOf('纸上写着「收讫引客银，六份」。老韩把它揉成一团。','看够了吧？', 
+ ['七个人，领了六份钱。第七份是谁领的？','done'],['这刀能留给我吗？','knife']),
+ done:learned('他把自己那截衣角摊开。','沈福说最后一份从我工钱里扣。蠢吧？引了六个人，第七个是我自己。你记着，真分不清人和鬼，让对方先敲。精舍门缝里那把刀，留给你们。')
+ }),
+ tune:()=>({
+ start:lineOf('门里有人哼了一段戏。又从头哼了一遍，两次都断在同一个地方。','门外那位……你也嫌我唱不全吗？',
+ ['你停下来的时候，好像在等谁。','wait'],['我听过戏台上那段，你漏了两声。','wrong']),
+ wrong:lineOf('她轻轻笑了一声。','他们教我这么唱的，唱全了才好收赏钱。可我在自己屋里，想怎么唱就怎么唱。', 
+ ['那你喜欢怎么唱？我陪你。','wait']),
+ wait:lineOf('隔着门板，她用指尖点了两下。','以前我在街上玩，只要隔着墙听见这个调子，就得赶紧回一声。这回换我起个头，你肯接吗？',
+ ['等她唱到停住的地方，轻敲两下。','done'],['我从头跟你一起唱。','again']),
+ again:lineOf('她停下来，等你也安静了才再开口。','都挤在一处，哪还听得出有人应我？你听我停在哪儿。',['把最后两声留到她停下再接。','done']),
+ done:learned('她把耳朵贴在薄薄的门板上。','真像。我娘在灶前唱，我隔着一条街把最后两声接上。她听见了，就知道我没跑远。明天你还来吗？')
+ }),
+ witness:()=>({
+ start:lineOf('老吴盯着你手上露出一角的湿纸，伸了伸手，又缩回去。','哪儿捞的？算了。别给我看。我认不了几个字。',
+ ['我念给你听。「货舱里另有一孩」。','stow'],
+ s.origin&&[rememberInk('上月那本亡人册，是我亲手把她写成阿绣的。','上月那本亡人册，我给末行留了个空。'),'copy'],
+ ['沈福说，班主亲眼看见阿绣落了水。','lie'],
+ has('wu')&&['十年前你十二岁。你从没说过，后来怎么上的岸。','scar']),
+ copy:lineOf('老吴伸出一根手指，沿着你带来的底稿描了个圈。',rememberInk('碑立了。上头刻了个绣。刻字那天，阿绣本人还坐在茶棚里嗑瓜子呢。','碑立了。末行还真空着。昨儿我看见个小孩儿，搬着板凳上去，拿粉笔写了个问号。')+'我给石匠送过一回饭。叫他先别封金漆。',
+ ['你知道该往上刻谁的名字？','promiseCheck']),
+ promiseCheck:lineOf('他把底稿推回你手边。','你能不能把船上捞来的那页给我？我想认一认，自己十年前躲过的地方。', ['摊开舱底残页，和他一起对。','proof','time'],['你当年也在船上？','scar']),
+ lie:lineOf('他脱口而出。','她站在岸上，隔那么远怎么落水？……我听人说的。听来的话，你也敢往外传？',
+ ['我不传你的名。你肯跟我把船册对一遍吗？','proof','time'],
+ ['站在岸上的人，穿什么衣裳？','scar']),
+ scar:lineOf('老吴把裤脚卷到膝盖。','我抱着舱板漂了半宿。上岸的时候，这条腿都没知觉了。有人要是问，你就说没见过我。', 
+ ['我只问船上谁还活着。把残页摊开。','proof','time']),
+ stow:lineOf('他一把按住残页。','那孩子没拿船牌，也没吃他们的饭。你们凭什么把他也算在那笔账里？',
+ ['可我还没说饭账的事。你怎么知道？','scar'],
+ ['把残页翻到背面，让他指货舱在哪儿。','proof','time']),
+ proof:lineOf('他的手指从舱底划到船头，又停在末行。','二十五个人都给了牌。只有我没有。你要我证明的到底是哪一件？',
+ ['出示一件东西，请他认一认。','evidence'],['你最后听见谁开口说话？','promise']),
+ miss:lineOf('他摇头，指尖仍压着末行。','这我没见过。你找找，船上写过名的，或是沈家给那女人预备的东西。', 
+ ['换一件给他看。','evidence'],['不催他，问问当晚谁跟他说过话。','promise']),
+ promise:lineOf('他从怀里摸出一张叠得方方正正的纸。','一个女人叫我捎句话给她闺女。我没敢去。十年了。你要找她，别光认台上的名字。',
+ ['她自己说过她叫什么吗？','name'],['这页上有两个名字，劳你指给我。','evidence']),
+ name:lineOf('他用湿指头压在「棠」字上。','她说，要是有人管她叫阿绣，别理，阿绣连鞋都没沾湿。', 
+ ['那她为什么顶着阿绣的名字上船？','done']),
+ receipt:lineOf('他抚平收据边缘。','这手印我见过。班主咬着银子，牙上还沾着点黑。那会儿阿绣就躲在他身后。', 
+ ['他收了这笔银子，推谁上了船？','done']),
+ done:learned('他说到最后，嗓子都哑了。','班主收沈家的钱，把养女阿棠推出去抵了亲闺女的债。她上船的时候还惦记着岸上的女儿。领牌的二十五个人，一个也没回来。活着的就我一个。')
+ }),
+ family:()=>({
+ start:lineOf('丫鬟守在门口，替她答了一句「少夫人安好」。阿沅把礼单翻到背面，用指甲划了个问号。','要瞧礼单就站近些。站那么远，你看得清上头写的名字吗？',
+ ['这儿写着沈二少夫人。你本来的名字呢？','guard'],
+ ['借口礼单少了印，请丫鬟去找管家。','private','time'],
+ has('tune')&&['像昨天那样，隔着桌子轻敲最后两声。','heard']),
+ guard:lineOf('丫鬟往前一步。她把礼单翻回正面。','上头写什么，你照着念就好。少一个印都要退回去重盖的。你说，是不是？',
+ ['顺着她的话，请丫鬟回正厅补印。','private','time'],['我先问点别的。','start']),
+ heard:lineOf('她的手停在纸上。','昨天在门外的是你。别当着她的面唱。你说这印颜色太浅，劳烦她去补一个。', 
+ ['请丫鬟去补印，替阿沅把门掩上。','private','time']),
+ private:lineOf('丫鬟一走，她就把笔握在手心。','你跟管家不一样。他只问我记不记得新生辰。你想知道什么？',
+ ['有件东西，你帮我看看。','evidence'],
+ has('tune')&&['你娘喊你回家时，是不是故意空着最后两声？','song'],
+ ['你刚才想在纸背写什么？','paper']),
+ miss:lineOf('她把东西推了回来。','我不认得。沈家的东西，没一样是我小时候用过的。你要是没找着也不要紧，给我留一张能写字的纸吧。',
+ ['再找找旧物。','evidence'],['把干净的纸背推过去。','paper']),
+ paper:lineOf('纸背上落下两个字。许沅。她拿另一只手护住了它们。','上回来替沈家抄名册的人也答应照实写。第二天，我出生那年就往前挪了三年。你又替哪一房抄？',
+ ['谁也不替。你自己写，我把笔放下。','trust'],
+ ['我只想弄清湖里的人是谁。','distance']),
+ distance:lineOf('她收起了笔。','那你去问湖里的人吧。活着的这个，能不能也让她把话说完？',
+ ['对不起。你想把谁的名字写在旁边？','trust'],['把找到的东西交给她辨认。','evidence']),
+ song:lineOf('她把头偏向窗子，等那两个音落完。','只有她肯这样等我。别人都嫌我接得慢。', 
+ ['教你唱这支调子的人，叫什么？','done']),
+ silver:lineOf('她没看铃背的字，先用拇指堵住了裂缝。铃响了两声。','我娘说，坏了也别扔。响两下，一下喊我，一下喊我回来。你在哪儿找到的？',
+ ['从井石下捡的。铃归你。能告诉我你娘的名字吗？','done'],['铃给你，你自己写下她的名字吧。','done']),
+ trust:lineOf('她把「许」字又写了一遍。这回，旁边多了个「棠」。','把她的名字写在我旁边，他们就连这张纸也不肯留。', 
+ ['许棠是你母亲？他们为什么要改你的生辰？','done']),
+ done:learned('她把写着两个名字的礼单折起来，贴身放好。','阿棠是我娘。她沉湖那天我十二。沈家改了我的生辰，把我养在外头。去年二少爷娶我。他下葬那天，管家才跟我说，明晚就该我上船还债了。')
+ }),
+ blood:()=>({
+ start:lineOf('老吴把一张薄纸从栅栏缝里递出来，又攥住纸的另一头。',has('witness')?'昨日说起阿棠，我有一句话没能说完。你能替我捎给她闺女吗？':'你在厢房见过那姑娘吗？我欠她一句话。十年前，一个女人隔着舱板托我的。', 
+ ['你怕她问你，为什么现在才来？','afraid'],['我替你传。你得一字不漏地告诉我。','words','time']),
+ afraid:lineOf('他点头。','活下来的那个，偏偏是偷搭船的。她娘要是知道我能上岸，会不会想，早知道就让闺女上船了？',
+ ['她等的也许只是母亲最后一句话。我替她听。','words','time']),
+ words:lineOf('他终于松了手。纸上只有一行小字。','“等娘回来，最后两声还归你。”我能把话给你，可她娘认的是原来的生辰，如今早让沈家换了。', 
+ ['把旧衣领口的两行针脚指给他看。','collar'],
+ has('drum')&&['鼓令上为什么特地写着「母女不得相认」？','fear'],
+ ['她叫一声娘，也认不出来吗？','voice']),
+ voice:lineOf('他把纸条翻了过来。','湖里学舌的东西多着呢。要认一个人，得找沈家没能换掉的东西。',['旧衣里层没拆干净的生辰呢？','collar']),
+ fear:lineOf('他把纸条往你手里一推。','沈家怕借来的寿被人讨回去。你要问价钱，井口那块石头比我说得明白。',
+ ['先说认人的法子。衣领里那行旧字还能用吗？','collar']),
+ collar:lineOf('他比着领口画了个圈。','底下那层是阿棠的。上头谁的也甭管。你看，旧针脚中间少了点什么？',
+ ['这里有枚褪了色的血指印。该让谁按？','done'],['把外头一层拆掉？','no']),
+ no:lineOf('老吴连连摆手。','别拆。两层一散，就找不着那枚指印了。',[ '指印要拿什么补上？','done']),
+ done:learned('他退开一步，把路让出来。','阿沅自己握住衣领，指尖血往旧八字上一按，亲娘就认得她。你若见到她，先把那句话带到。往后的事……别替我许诺。')
+ }),
+ farewell:()=>({
+ start:lineOf('她在叠一件很小的衣裳，袖子总也对不齐。',has('family')?'昨天写过的名字，你还记得吗？':'他们连孩子的名字都起好了。我的名字，反倒没人问。', 
+ has('blood')&&['老吴托我给你带句话。「等娘回来，最后两声还归你。」','letter'],
+ ['把笔和纸递给她，请她写下自己的名字。','write','time'],
+ ['要是船能回来，你最想去哪儿？','home']),
+ home:lineOf('她想了一会儿。','街口。以前我在街口唱最后两声，娘在家就知道我快到了。可这次我要回不来……',
+ ['我在这儿听着。你有什么话想留下？','write','time'],
+ has('blood')&&['有人替你娘捎来了这最后两声。','letter']),
+ letter:lineOf('她听完那句话，低着头，把两只小袖子对齐了。','原来她记得。那我也得托你做件事。你肯帮我写下来吗？', 
+ ['把花名册翻到背面，请她执笔。','write','time']),
+ write:lineOf('她划掉了「沈二少夫人」。','要是能从这扇门出去，你跟外头的人怎么讲今晚的事？', 
+ ['我会说你为了救我们，自己愿意上船。','refuse'],
+ ['你叫什么，怎么来到这儿，全由你自己说。','done']),
+ refuse:lineOf('笔尖把纸戳破了。','你瞧，又替我把话说完了。我想跟娘回家，不想去死。这两件事，你分得清吗？',
+ ['分得清。这一页你来写，我只管带出去。','done']),
+ done:learned('她把纸翻回去，正正地写下两个字。','许沅。我随我娘阿棠姓。沈家换过我的生辰，还要我还债。出去后，把我的名字跟娘的名字写在一起。别只给我留个称呼。')
+ })
+};
+const shownEvidence={
+ family:{bell:'silver',tune:'song',book:'paper',collar:'trust'},
+ witness:{page:'name',list:'name',coffin:'receipt',collar:'name',wu:'scar'}
+};
+function evidenceMenu(id){
+ const who=people[id],proofs=shownEvidence[id];
+ const cards=s.cards.filter(k=>k!==id);
+ const buttons=cards.map(k=>[records[k][3],()=>advance(id,'出示「'+records[k][3]+'」',proofs[k]||'miss')]);
+ const back=()=>talk(id);
+ panel('手记 · 出示后仍可保留','给'+cast[who][0]+'看什么？',
+ id==='family'?'找找她小时候就认得的东西。':'老吴的目光停在船册最后一行。',[['收起手记，继续交谈',back]],back,true);
+ rows(buttons)
+}
+function advance(id,answer,next,cost,number){
+ if(next==='evidence')return evidenceMenu(id);
+ const past=s.talk[id]||{};
+ const spent=cost==='time'&&!past.paid&&!has(id);
+ if(spent&&!s.ap)return talk(id);
+ if(spent)s.ap--;
+ if(id==='qing'&&number)s.knock=number;
+ const state={node:next,answer,paid:past.paid||spent};
+ s.talk[id]=state;
+ const node=talkTrees[id]()[next];
+ if(node.record)add(id);
+ if(id==='farewell'&&next==='letter')s.delivered=true;
+ write(s);buildSpots();focusId=null;
+ talk(id,node.record)
+}
+function talk(id,fresh=false){
+ const state=s.talk[id]||{};
+ const tree=talkTrees[id]();
+ const node=tree[state.node]||tree.start;
+ const actions=node.choices.map(([answer,next,cost,number])=>{
+ const spend=cost==='time'&&!state.paid&&!has(id);
+ const label=answer+(spend?'　· 1 点':'');
+ return [label,()=>advance(id,answer,next,cost,number),spend&&!s.ap?'disabled':next==='evidence'||/出示|给他看|递出栅栏/.test(answer)?'proof':'']
+ });
+ const aside=[];
+ if(node.record){
+ aside.push((fresh?'已记入手记':'已核实')+' · '+records[id][3]);
+ if(id==='witness')aside.push('已划去沈福的「失足落水」');
+ }else if(node.choices.some(choice=>choice[2]==='time')&&!state.paid&&!has(id)){
+ aside.push(s.ap?'标有点数的行动只扣一次，之后追问免费。':'今天的行动点已用完，仍可以聊其他话题。')
+ }
+ if(id==='qing'&&node.record)actions.push(s.report?['刚才你打听到什么了？',companion]:['还有件事，咱们分头查吧。',dispatch]);
+ if(state.node&&state.node!=='start'&&(!has(id)||id!=='qing')){
+ actions.push(['换个话题',()=>advance(id,'','start'),'quiet'])
+ }
+ if((id==='witness'||id==='blood')&&(has('witness')||has('blood'))&&s.crossing?.part!=='done'){
+ actions.unshift([s.crossing?'接着听老吴讲船上的事':'「你那晚躲在哪儿？」跟老吴登船 · 免费',revisit,'proof'])
+ }
+ actions.push([node.record?'告辞':'先聊到这里',null,'quiet']);
+ const where='第'+nums[s.day]+'日　·　'+placeName[records[id][2]]+'　·　余 '+s.ap+' 点';
+ const after=aside.length?'<p class="earned">'+aside.join('<br>')+'</p>':'';
+ speak(people[id],where,state.answer,node.gesture,node.line,actions,closePanel,after);
+ if(fresh&&id==='qing')impact('knock',s.knock)
+}
+const placeName={qing:'精舍外',home:'精舍',gate:'偏门',dock:'码头',yuan:'厢房',zhou:'回廊'};
+function companion(){
+ if(!s.report)return dispatch();
+ const lines=['','八双筷子我数了两遍。沈福只肯给七个人摆碗。多出来的那个人想吃谁的饭？','老周劝你喝酒，你看他自己喝不喝。要是他腾不出两只手，就想想袖口里藏了什么。','你要回来，我去岸上接。叫你抓绳就抓，哪怕看见我，也别把手直接递过去。','我守着精舍。要是有人说我跑去戏台找你，叫她敲一遍咱俩的暗号。记住，得让她先来。','要是走散了，回精舍找我。我把那把小刀放在门缝里了。要是水里有人喊你，那可不是我。'];
+ speak('qing','第'+nums[s.day]+'日 · 精舍外','','她把声音压得很低。',s.report,[
+ ['那我们接下来怎么办？',()=>speak('qing','精舍外','那我们接下来怎么办？','她在你手背敲了敲。',lines[s.day],[['好，我记得。']],closePanel)],
+ ['你先歇会儿。',null,'quiet']],closePanel)
+}
+function qingAside(){
+ if(s.day===2&&s.hand)return {
+ held:['阿青摊开你的掌心。四道弯弯的指甲印。','昨晚我使了好大劲，想叫你松手。幸亏你没松。下回我糊涂，先把灯挪远些。'],
+ voice:['阿青摸摸嗓子。','昨晚你一叫我，墙那头也有人叫我。连你喊到一半岔了气，它都学得来。以后只听手上的。'],
+ wax:['她给你揉了揉撞青的肩头。','昨夜你夺蜡烛，我还以为有人抢我的饭。今早真给了我一碗粥，倒一口也咽不下去。']
+ }[s.hand];
+ if(s.day===4&&s.landing)return {
+ pulled:['她把湿透的半截袖子拧干。','昨晚我捞你上来，老周第一句问的是「他看见了没有」。回去问他，看见什么？他就不吭声了。'],
+ shallow:['她替你拔掉裤脚上的一根水草。','你一喊老韩，老周就松了手。我看得一清二楚。下回要是喊不出声，照咱们约好的敲船板，我也会过来。'],
+ rope:['她从袖里摸出一截断绳。','昨晚我趴在码头上拽着另一头。你抓牢那根缆绳的时候，底下还有只手在解绳扣。']
+ }[s.landing];
+ return null
+}
+function dispatch(){
+ const tasks=[
+ ['我去数过碗筷了。七个位子。怎么多了双筷子？','偏厅有张纸，揭得动了。管家见我过去，赶紧挡住。','戏台那张单子贴得歪，背面还有字。','偏厅停着一口棺材。叫人抬进去时轻得很。','沈福在校鼓。鼓手一直问第四通后谁来接人。'],
+ ['鞋印一直走到岸边，突然就少了前半截。','码头最末一块名牌的漆还没干。','老船工老把桨尖往水里点。他在等你开口。','偏门那位一听到货舱两个字，就开始揉腿。','井边那盏绿灯一亮，地上的水就往回缩。'],
+ ['老韩一直拿小刀拆衣角上的线。','我看着老周进了偏厅。出来的时候，他把锥子往左袖里一塞。','老爷一跪，老韩就把一张纸条藏了起来。','我问少夫人叫什么，她先看了眼丫鬟。','有个灰袍女人从湖边上来，连船也没坐。']
+ ];
+ const prompts=['查宅内，帮我留心他们藏了什么。','沿湖走一趟，别踩湿鞋。','替我盯着人，别叫他们发现。'];
+ const options=prompts.map((label,i)=>[label,()=>{
+ s.report=tasks[i][s.day-1];s.reportKey=i;write(s);
+ speak('qing','稍后 · 精舍外',label,'她从小路绕回来，跑得两颊通红。',s.report,[['你觉得我该怎么问？',companionAdvice],['辛苦了。',null,'quiet']],closePanel)
+ }]);
+ const aside=qingAside();
+ speak('qing','精舍外 · 每天一次','',aside?.[0]||'她把袖口挽到肘弯。',(aside?.[1]||'我坐着干等更害怕。')+'你给我指个方向，咱俩分头看。',[...options,['你先歇会儿。',null,'quiet']],closePanel)
+}
+function companionAdvice(){
+ const advice=['','拿衣角去找老韩。别光问出不出得去，问他那几张空椅子留给谁。','你叫老周自己倒一杯。袖子一抬，他就不好藏东西了。','船工怕白白搭上一条命。让他拿灯和桨给你比画，别光记红灯的颜色。','丫鬟守在跟前，她不敢说的。让丫鬟去跑趟腿试试。','老吴手里那张纸，能不能替他带给少夫人？'];
+ speak('qing','精舍外','你觉得我该怎么问？','她凑近了些。',advice[s.day],[['我去试试。']],closePanel)
+}
+function briefing(reply='',answer='',press=false){
+ const d=s.day;
+ const questions=[
+ null,
+ ['守夜为什么偏要点着烛？','宅里路窄，得给人留个亮。','给谁留？我们几个都关在屋里。','给……认门的人。别拿烛光照窗纸，叫人看准床铺在哪儿。'],
+ ['那位替我们烧纸的下人，画过眼睛吗？','人已经抬走了，手上沾什么谁说得准。','我是问眼睛。你怎么先想起他手上沾了什么？','他右手最后一点墨，落在纸人的瞳仁上。你要怕，就把那块黑布盖好。'],
+ ['你派了几个人举灯？','灯够亮，照着走就是。','既然没派人，我冲谁喊接应？','一个都没派。你若听见有谁应你，赶紧闭嘴。'],
+ ['散戏后，谁来接我？','只看锣，听人声做什么？','要是你派人来传话呢？','锣不响，谁也没资格换你下来。我亲自去也一样。'],
+ ['五鼓过后，我的位置留给谁？','你且放心，一桌人都在。','让我们坐纸人那三把椅子，对吗？','七张帖，一张都不能少。你们留在这里，少夫人才能回来。']
+ ][d];
+ const cards=['','han','yellow','sail','opera','drum'];
+ const challenges=['','老韩说我替人守夜。到底替谁？','黄纸上明明写着只描眶。你还要我点睛？','船工说你只点过一盏桩灯。余下的灯是谁点的？','戏单上连真名都没有。来的是谁，凭什么认？','鼓令为什么写着「母女不得相认」？'];
+ const confessions=['','把衣角摊开，沈老爷的生辰绣在你身上。你替谁，我还要明说？','给我收起来！照纸上的做，只描眶，蒙好布。要有人问，我可没给你看过这张纸。','你连那个老头也问过了？认水里那条直影。旁的都别碰，尤其别把手搭到岸上人的手里。','她们演的都是阿绣。锣声一收，唱戏的就得变回纸。你只管站稳，千万别认错了人。','沈家借来的寿数寄在她身上。生母一认，那寿就归还了。你替我们挡债，她就能活。'];
+ const tips=['','点「引路」去精舍，绕开纸人和水洼。','去偏厅做纸人，留心纸人和鞋口的变化。','去码头找守灯人，看清三盏灯的区别。','去戏台换供，收锣后回精舍。','去精舍取旧衣，再到码头送船。五鼓前靠岸，逃亡另计时。'];
+ const [first,deflect,follow,admit]=questions;
+ const choices=[];
+ if(!reply||r.fuAnswer&&answer===r.fuAnswer)choices.push([first,()=>briefing(first,deflect,true)]);
+ if(press)choices.push([follow,()=>briefing(follow,admit)]);
+ if(has(cards[d])&&answer!==confessions[d])choices.push([challenges[d],()=>briefing(challenges[d],confessions[d]),'proof']);
+ if(d>=4&&has('bar')){
+ const seal=s.crossing?.route==='seal';
+ const accuse=seal?'福哥，那枚朱印的缺口，还得用手补吗？':'人都在大舱里，外头为什么压了两根横木？';
+ const admit=seal?'……我补得那么仔细，你隔着两扇舱门，怎么瞧见的？……那天，货舱里还有人？':'我只管把横木落下去。东家答应过，到了湖心，船上自有人开门。';
+ if(!r.fuAnswer)choices.push([accuse,()=>{r.fuAnswer=admit;briefing(accuse,admit)},'proof'])
+ }
+ choices.push(['开始行动',null,'primary']);
+ speak('fu','第'+nums[d]+'夜 · '+titles[d],reply,reply?'沈福把灯笼往身后一藏。':'沈福把银封推到你面前。',answer||orders[d],choices,null,
+ '<div class="note">'+tips[d]+'</div><p class="fine">限时 '+r.time+' 秒 · 理智 '+r.hp+'　交谈和看手记时暂停。</p>')
+}
+function askLord(){
+ const choices=[
+ ['借来的寿，到期由谁来还？',()=>lordAnswer('借来的寿，到期由谁来还？','七位分一分，一个人摊不了多少。老夫拿银子补，按年算，按月算，随你开价。')],
+ ['送来的人八字怎么会不合？',()=>lordAnswer('送来的人八字怎么会不合？','当初合的是亲闺女的八字！那班主收了两份钱，竟拿个……沈福，扶我起来。')]
+ ];
+ if(has('book'))choices.push(['给他看饭账。「妆房为什么单送三碗？」',()=>lordAnswer('妆房为什么单送三碗？','班主的闺女，唱戏的，还有那丫头。丫头十二岁了，非要她娘把葱都拣出来才肯吃。你问这个做什么？'),'proof']);
+ if(has('list'))choices.push(['木桩上那个「绣」字，谁后来添的？',()=>lordAnswer('谁后来添了个「绣」字？','名牌写错一个字，补上就是了！沈福，叫码头上别再让人过去。'),'proof']);
+ choices.push(['继续调查',null,'quiet']);
+ speak('lord','第三日 · 正厅','','他扶着膝盖，仍跪在蒲团上。','这桩事，沈福说得不清楚。你问。只要我知道的……',choices,closePanel)
+}
+function lordAnswer(question,answer){
+ speak('lord','第三日 · 正厅',question,'他膝盖挪了挪，避开你面前那摊水。',answer,[['还有一句。',askLord],['继续调查',null,'quiet']],closePanel)
+}
+
+// 各场景以地面坐标计算碰撞，画面随窗口缩放。
+const places={gate:[70,340],west:[206,220],hall:[510,190],money:[685,190],stage:[925,217],well:[717,344],shore:[875,418],dock:[798,542],home:[208,465],yuan:[503,470],qing:[321,426],zhou:[373,275]};
+const buildings=[[83,66,244,130,'偏厅'],[375,36,362,130,'正厅'],[806,58,233,135,'戏台'],[80,489,255,125,'精舍'],[410,494,199,121,'厢房']];
+const lamps=[[94,321],[333,323],[480,247],[748,236],[973,321],[638,400],[227,433],[426,425],[703,558]];
+const puddles=[[239,303],[560,319],[787,375],[889,333],[392,524],[625,213]];
+const bounds={yard:[1100,665],room:[780,456],lake:[920,570],altar:[800,470],shop:[820,490],hold:[950,490]};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function scene(name,x,y,step){
+ world=name;drawPending=true;stop();focusId=null;
+ const beats={two:1,three:2,four:3,return5:4}[step];
+ if(beats)impact('drum',beats);
+ tipTime=0;$('tip').style.opacity=0;
+ Object.assign(r,{x,y,step,wet:false,move:false});
+ buildSpots();hud()
+}
+function blocked(x,y){
+ const [w,h]=bounds[world];
+ if(x<27||y<32||x>w-27||y>h-24)return true;
+ if(world==='yard'){
+ if(buildings.some(([a,b,c,d])=>x>a-9&&x<a+c+9&&y>b-5&&y<b+d+8))return true;
+ if(((x-975)/157)**2+((y-551)/119)**2<1)return true;
+ if(Math.hypot(x-717,y-304)<27)return true;
+ }
+ if(world==='hold'&&(x<49||x>900||y<165||y>394||crates.some(([cx,cy])=>Math.abs(x-cx)<45&&y<cy+5&&y>cy-31)))return true;
+ if(world==='room'&&x>285&&x<502&&y>190&&y<265)return true;
+ return false
+}
+function travel(x,y){
+ if(world==='altar'){route=[];altarRoute({x,y});return}
+ const width=Math.ceil(bounds[world][0]/14),height=Math.ceil(bounds[world][1]/14);
+ let start=Math.round(r.y/14)*width+Math.round(r.x/14);
+ if(blocked(start%width*14,Math.floor(start/width)*14)){
+ const around=[-1,1,width,-width,1+width,1-width,width-1,-width-1].map(k=>start+k);
+ const free=around.filter(i=>!blocked(i%width*14,Math.floor(i/width)*14));
+ if(free.length)start=free.sort((a,b)=>Math.hypot(r.x-a%width*14,r.y-Math.floor(a/width)*14)-Math.hypot(r.x-b%width*14,r.y-Math.floor(b/width)*14))[0]
+ }
+ const parent=new Map([[start,null]]),queue=[start];
+ let best=start,min=Infinity;
+ for(let i=0;i<queue.length;i++){
+ const n=queue[i],cx=n%width,cy=Math.floor(n/width),d=Math.hypot(cx*14-x,cy*14-y);
+ if(d<min){best=n;min=d}if(min<10)break;
+ for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]]){
+ const next=n+dx+dy*width;
+ const nx=(cx+dx)*14,ny=(cy+dy)*14;
+ if(parent.has(next)||blocked(nx,ny))continue;
+ if(world==='yard'&&s.night&&!r.green&&puddles.some(([a,b])=>((nx-a)/48)**2+((ny-b)/24)**2<1)&&Math.hypot(x-nx,y-ny)>12)continue;
+ if(dx&&dy&&(blocked(cx*14,(cy+dy)*14)||blocked((cx+dx)*14,cy*14)))continue;
+ parent.set(next,n);queue.push(next)
+ }
+ }
+ route=[];
+ for(let n=best;n!==start;n=parent.get(n))route.unshift({x:n%width*14,y:Math.floor(n/width)*14});
+ route.unshift({x:start%width*14,y:Math.floor(start/width)*14});
+ if(!blocked(x,y)&&min<17)route.push({x,y})
+}
+function interactRange(){return world==='lake'?61:54}
+function nearest(){
+ const near=spots.filter(p=>dist(p,r)<interactRange()).sort((a,b)=>dist(a,r)-dist(b,r));
+ return near.find(p=>p.id===focusId)||near[0]
+}
+function aim(p){
+ if(!p)return;
+ focusId=p.id;
+ if(dist(r,p)<interactRange()){route=[];toast('已到「'+p.label+'」，按红色按钮或 E',2)}
+ else travel(p.x,p.y);
+ hud()
+}
+function addSpot(id,position,label,act,fn,done=false){
+ spots.push({id,x:position[0],y:position[1],label,act,fn,done})
+}
+function point(id,label,fn,act='查看'){addSpot(id,places[id],label,act,fn)}
+// 第四日老吴作证后，玩家可以顺着他的叙述走一遍十年前的船。
+function revisit(){
+ const prior=s.crossing;
+ if(!prior){
+ s.crossing={part:'hatch',route:'',promise:''};
+ write(s)
+ }
+ scene('hold',142,331,'memory');
+ panel('十年前 · 棠梨班开船的晚上','「你往下蹲，跟我那年一般高。」',
+ '<p>老吴拿炭笔在地上画了一条船。</p><p>「这是灶间，这是货舱。那年我十二，躲在两筐戏服中间。大人走路的动静，我比谁都听得清。」</p><p>他拿起一块碎瓦，在地上一刮。那声音慢慢变成了船板刮过码头的声音。</p><div class="note">你现在是十二岁的老吴。沿甲板查看旧事，按「回到偏门」可中途离开。回想不耗行动点。</div>',
+ [['钻出戏箱',null,'primary'],['回到偏门',returnToGate]],returnToGate);
+ still('ferry')
+}
+function returnToGate(){
+ scene('yard',76,357,'day');write(s);
+ toast(s.crossing?.part==='done'?'老吴用鞋底抹掉了地上的船。':'老吴把炭笔留在地上。随时可以再来。')
+}
+function pickMemory(part){
+ s.crossing.part=part;write(s);focusId=null;buildSpots();hud()
+}
+function memorySpots(){
+ const part=s.crossing.part;
+ if(part==='hatch')addSpot('hatch',[315,197],'舱板的缝','贴近',byHatch);
+ if(part==='voice')addSpot('voice',[652,211],'一只手','握住',bySleeve);
+ if(part==='beam')addSpot('beam',[834,330],'松动的木板','推开',byBeam);
+}
+function byHatch(){
+ panel('老吴 · 十二岁','有人在外面横上了门闩',
+ '船尾有人数牌，数到二十五，停了一下。「齐了。把大舱闩上。沈家的喜船，开到湖心才能掀盖头。」<p>一双新布鞋停在你眼前。你只够得着舱板上两条缝中的一条。</p>',
+ [['从高处的裂缝看他的手',()=>eavesdrop('seal')],['趴下来，听门槛那一头',()=>eavesdrop('latch')]],closePanel)
+}
+function eavesdrop(routeTaken){
+ s.crossing.route=routeTaken;pickMemory('voice');
+ const seal=routeTaken==='seal';
+ panel('大舱外 · 雾起来了',seal?'缺了一角的印':'门里的人也在拉门',
+ seal?'那人把封条按在两扇门中间。朱印右下角缺了一块。有人喊了一声「福哥」，他用指头把那块缺口涂圆了。':
+ '一个女人在里面央求：「孩子还在岸上，叫我再看她一眼。」外面答道：「沈家吩咐，少一个都开不了船。」两个人把横木往下一压。',
+ [['缩回身子，往右挪',()=>{impact('knock',2);toast('戏箱背后，有人轻轻敲了两下。')}]],closePanel)
+}
+function bySleeve(){
+ speak('tang','十年前 · 舱底','','一只手从隔板下伸进来。食指戴着黄铜顶针，虎口全是针眼。','谁家的小孩儿？你怎么也在船上？',
+ [['我来听戏。你是台上那个阿绣吗？',()=>tangReply('name')],['我能钻出去。我替你把门打开。',()=>tangReply('help')]],closePanel)
+}
+function tangReply(promise){
+ s.crossing.promise=promise;
+ const name=promise==='name';
+ speak('tang','十年前 · 舱底',name?'你是台上那个阿绣吗？':'我替你开门。','她用指甲在你掌心一笔一笔写了个字。木字底。',name?
+ '台上那声“阿绣”，谁站中间谁就得答。下了台，你叫我阿棠。记牢了。等下你见着我闺女，别说错。':
+ '外头横着两根粗木头。你这么瘦，推到明天也推不开。你脚边那块松木倒是能浮起来。你先出去，帮我找个人。',[
+ ['我记住了。你闺女在哪儿？',()=>{
+ pickMemory('beam');impact('drum');
+ speak('tang','十年前 · 船身一歪','你闺女在哪儿？','脚面上忽然凉了一下。门里二十几个人同时往一边挤。','岸上，攥着小银铃的那个。你替我捎句话……靠过来，水太响，她听不见。',[['把耳朵贴到缝上',()=>toast('她说了短短一句话。接着，船底进了水。',4)]])
+ }]],closePanel)
+}
+function byBeam(){
+ panel('十年前 · 货舱进水','岸上有人喊你的小名',
+ '一块松木从脚底翘起来。喊声先从左边的雾里过来，第二声近得像有人贴着你的耳朵喊。师父的船还远在岸边。<p>舱门里那只戴顶针的手把木板推到你胸前。</p>',
+ [['攥住木板，咬住袖口',()=>finishCrossing(false)],['冲岸上答一声「我在这儿」',()=>finishCrossing(true)]],closePanel)
+}
+function finishCrossing(called){
+ rustle('wash');
+ const memory=s.crossing;
+ memory.called=called;
+ add('bar');pickMemory('done');returnToGate();
+ const testimony=memory.route==='seal'?'那年按封条的人，他们喊他福哥。后来我在偏门看沈福往寿帖上盖印，还是那根手指头，轻轻往右一抹。':'他们把人都闩在大舱里。你见过哪家翻了船，还得先从外头替人开门的？';
+ speak('wu','旧事 · 偏门',called?'你喊了？':'你就这么漂回岸上了？',
+ called?'你一张口，脚踝就被扯进水下。再睁眼，老吴正用手攥住自己的伤腿。':'木板托住了你。刚要摸到岸，眼前的水一下褪成了地砖。老吴摇摇头。',
+ (called?'喊了。就一声。':'那一声我忍住了。后来师父真划船来了，我还是回了一声。')+'腿就是那时候伤的。'+testimony,
+ [[has('blood')?'那张纸条，你收了十年？':'她让你带的话呢？',()=>speak('wu','偏门 · 湖面平了',has('blood')?'那张纸条，你收了十年？':'她让你带的话呢？','他用两根手指捏住栅栏。',has('blood')?'头几年我总把它压在枕头底下。后来不敢了，枕头一潮，我就以为船又漏了。':s.day===5?'纸条就在我手上，十年了，折痕都要烂了。':'我把它写在纸上，十年没敢拿出来。明日掌灯前，我就在这儿等。',[['让他歇一会儿。']],closePanel)],['我会把门闩的事记下来。']],closePanel,
+ '<p class="earned">手记添了一页 · 大舱的横木</p>')
+}
+
+function buildSpots(){
+ spots=[];
+ if(world==='hold'){memorySpots();return}
+ if(!s.night){
+ for(const card of daily()){
+ const [id,day,place,title]=card;
+ const who=people[id],done=id==='companion'?!!s.report:has(id);
+ const name=who?cast[who][0]:(day===s.day?'':'补查·')+title;
+ const act=who?(s.talk[id]?.node&&!done?'接着聊':'交谈'):done?'重读':'调查';
+ addSpot(id,places[place],name,act,()=>who?openTalk(id):inspect(card),done)
+ }
+ return
+ }
+ switch(r.step){
+ case 'home':point('home','精舍',enterRoom,'进屋');break;
+ case 'light':
+ case 'green':
+ addSpot('wick',[r.candle,161],r.step==='green'?'绿火':'烛台',r.step==='light'?(r.moved?'查看':'挪烛台'):'吹熄',useCandle);break;
+ case 'listen':addSpot('wall',[696,273],'隔壁响动','推开隔扇',listen);break;
+ case 'paper':point('west','偏厅 · 纸人',paper,'动手');break;
+ case 'craft':{
+ const tools=[
+ ['brush',[172,166],'画笔','取画笔'],['cloth',[660,178],'蒙眼布','取布'],
+ ['shoes',[670,381],'小纸鞋','取纸鞋'],['paint',[150,381],'点眉碟','选颜料']
+ ];
+ if(!r.tool&&r.desk<4){
+ const [id,pos,name,act]=tools[r.desk];
+ addSpot(id,pos,name,act,()=>getTool(name));
+ }
+ addSpot('dummy',[410,267],'纸人',r.desk===4?'检查鞋口':r.tool?'动手':'查看',workOnPaper);
+ break
+ }
+ case 'paperBack':
+ point('home','精舍',dawn,'回屋');
+ if(!r.curtain)addSpot('cloth',[225,340],'廊帘','放下帘子',()=>{r.curtain=true;r.blind=9;buildSpots();toast('帘子挡住了纸人的眼睛，快走！')});break;
+ case 'stage':point('stage','戏台',enterAltar,'入戏台');break;
+ case 'offer':
+ for(let i=0;i<4;i++)if(!r.fed.includes(i))addSpot('tray'+i,[145+170*i,155],nums[i+1]+'号供桌','换供',()=>offer(i));break;
+ case 'leave':addSpot('door',[400,406],'台口','下台',turn);break;
+ case 'stageBack':point('home','精舍',saveQing,'进屋');break;
+ case 'pier':point('dock','湖边码头',rowOut,'上船');break;
+ case 'lights':
+ for(let i=0;i<3;i++)addSpot('lamp'+i,[190+i*270,160],nums[i+1]+'号灯','靠近灯',()=>chooseLight(i));break;
+ case 'iron':addSpot('chest',[460,66],'守灯船','搜船',getPage);break;
+ case 'return3':addSpot('quay',[460,485],'老周','上岸',land);addSpot('rope',[229,485],'系缆桩','抓缆上岸',dawn);break;
+ case 'prepare':
+ if(!r.coat)point('home','床下旧衣',takeCoat,'翻床下');
+ point('dock','送船码头',boarding,'登船');break;
+ case 'two':addSpot('mark',[384,350],'二鼓浮标','停桨',second);break;
+ case 'three':addSpot('spirit',[614,220],'三鼓 · 红衣','收桨',third);break;
+ case 'four':addSpot('isle',[457,91],'四鼓 · 祭台','靠近阿沅',delivery);break;
+ case 'return5':addSpot('quay',[460,485],'码头','靠岸',revenge);break;
+ case 'rescue':point('home','精舍 · 阿青',rescue,'看清来人');break;
+ case 'escape':point('gate','偏门',()=>finish(false),'出宅');break
+ }
+}
+function use(){
+ if(!s||modal)return;
+ const p=nearest();
+ if(p){stop();focusId=null;p.fn();hud()}else guide()
+}
+function guide(){
+ if(!s||modal)return;
+ if(spots.length===1||world==='shop')return aim(spots[0]);
+ panel(s.night?'夜行 · 自动走近':'调查 · 点击目的地',s.night?'往哪走？':'今日去处',s.night?'移动中可随时改向。纸人和积水仍会伤人。':'选名字走近，再按红色按钮。',[['返回']],closePanel);
+ rows(spots.map(p=>[(p.done?'✓ ':'')+p.label+(r.step==='offer'&&!r.fed.length&&p.id==='tray'+s.hungry?' · 香火最旺':'')+(!s.night?'<br><span class="fine">'+records[p.id][4]+'</span>':''),()=>{closePanel();aim(p)}]))
+}
+function screen(){
+ $('title').hidden=true;for(const id of ['head','field','foot'])$(id).hidden=false
+}
+function morning(fresh=true){
+ screen();
+ if(fresh){s.day++;s.night=false;s.ap=3;s.report='';s.reportKey=null;write(s)}
+ r={hp:health[s.day],enemies:[]};scene('yard',258,432,'day');
+ if(fresh)toast('第'+nums[s.day]+'日 · '+titles[s.day]+'　行动点已恢复')
+}
+function confirmNight(){
+ const info=['','隔墙接头的法子，跟阿青商量好了吗？','偏厅的纸人要开眼了。','今晚下湖。老船工守在码头。','戏台的四炷香，有一炷快烧到底了。','入夜前，想清楚领口的生辰是谁的。'][s.day];
+ panel('第'+nums[s.day]+'日 · 即将落锁','现在入夜？',info+'<p>剩余 <b>'+s.ap+'</b> 点，入夜后作废。已记下 '+facts()+' 项真相。</p><p class="fine">自动保存当夜起点。重打会保留白天的调查。</p>',[['再看看'],['入夜',()=>{if(s.day===5)return banquet();startNight()},'primary']],closePanel)
+}
+function enemies(){
+ return [[160,274,392,274],[562,367,947,367],[400,296,705,296],[110,391,490,391]].slice(0,[0,1,2,2,3,3][s.day]).map(([x,y,end],i)=>({x:x+i*55,y,min:x,max:end,dir:i%2?-1:1,alert:0}))
+}
+function banquet(){
+ panel('第五日 · 掌灯前','七个客位，第八双筷子',
+ '<p>老韩托着旧衣绕塔一周，塔里毫无动静。直到厢房传来两声轻哼，衣袖才往那边一抬。老韩打了个哆嗦，把它藏回精舍床下。</p><p>开席时，沈福收走多出来的那双筷子。刚转过身，筷子又摆回了原位。</p><p>一个穿灰袍的女人坐下了。沈老爷欠身叫她净尘师太。丫鬟正要放下帘子。</p>',
+ [['看桌子底下',()=>seeGuest('一双湿鞋踩在干砖上。鞋里有水往上涌，一寸一寸，淹到她的脚面。')],['看她的筷子',()=>seeGuest('整席饭她一筷子没动。筷尾刻了个「棠」字，正好抵着她的指腹。')],['上前敬酒',()=>seeGuest('她用袖子盖住酒盅，轻轻哼了半句。隔着三层帘子，阿沅接上了最后两声。')]])
+ still('banquet')
+}
+function seeGuest(line){
+ panel('夜宴 · 帘子落下','「有一碗别搁葱。」',line+'<p>她把碗推到阿沅面前。桌下渗出一摊湖水。那双筷子滚到你脚边，尾上刻着「棠」。</p><p>沈福失手摔了酒壶。「备船。现在就走！」</p>',[['记下这张脸',()=>{add('abbess');startNight()},'primary']])
+}
+function startNight(){s.night=true;write(s);night()}
+function night(){
+ screen();r={hp:health[s.day],time:limits[s.day],immune:0,blind:0,enemies:enemies(),fed:[],still:0,desk:0,speed:1};
+ scene('yard',510,204,['','home','paper','pier','stage','prepare'][s.day]);
+ briefing()
+}
+function hurt(n,why=''){
+ if(modal||!s?.night)return false;
+ r.hp=Math.max(0,r.hp-n);
+ if(!r.hp){die(why||'理智耗尽，雾里多了一个纸人。');return false}
+ toast((why?why+'　':'')+'理智 −'+n,2);return true
+}
+function die(reason){
+ if(modal)return;
+ s.deaths++;
+ const checkpoint=read();
+ if(checkpoint){checkpoint.deaths=s.deaths;checkpoint.secs=s.secs;write(checkpoint)}
+ panel('第'+nums[s.day]+'夜 · 失手 '+s.deaths+' 次','雾又合上了',reason+'<p class="fine">重试从本夜开始，保留白天的调查和死亡次数。</p>',[['重打今夜',()=>{s=read()||s;night()},'primary'],['结束本局 · 留在宅里',()=>finish(true)]])
+}
+function dawn(){
+ const d=s.day;
+ if(d===1){s.hand=r.hand;add('story')}
+ if(d===2){s.patch=!!r.patch;s.calledOut=!!r.calledOut;add('cycle')}
+ if(d===3){s.landing=r.landing||'rope';add('page')}
+ if(r.fuAnswer)s.fuAnswer=r.fuAnswer;
+ if(d===4){s.qing=!r.lost;add('double');add('collar')}
+ morning();
+ const lines=['',
+ '<p>沈福点到精舍，习惯性地划去两笔。你和阿青一前一后走出来。他脸上的笑停了停，拿袖子去擦没干的墨。</p><p>昨夜烧纸的下人淹死在水缸里。缸才半人高，抬起来时，他嘴里淌的全是湖泥。</p><p>「失足。」沈福说，「十年前也是这样。班主的亲闺女阿绣落水，一船人去救，才翻了船。」</p>',
+ '<p>正厅摆了七张椅子。沈老爷把蒲团踢到膝下，熟练地跪了下去。</p><p>「十年前，给老太爷种寿。借一个女人的命种下去，结在她女儿身上，沈家得十年好日子。期满送寿，债就交给七位贵客。」</p><p>「可送来的人八字不合。还没到日子，我儿子就一个接一个地没了。如今只剩二儿媳肚子里这点骨血。求诸位救救沈家！」</p><p>他低头去捡蒲团上一粒根本不存在的米。</p>',
+ '<p>沈福伸手要那张残页。老韩把湿纸往袖里一塞，递给他一张白纸。「泡烂啦。」</p><p>等人走远，老韩抽出残页，摊平在桌上。「你认得这枚船行印么？我替沈家跑一趟，就往收条上按一次。」</p><p>「二十五个人都领了牌。那这个躲在货舱的孩子，后来去哪儿了？」</p>',
+ '<p>'+(s.qing?'阿青用指节在床沿敲了'+taps(s.knock)+'下。「再听见我叫你，记得先找我的手。」':'阿青的床铺叠得整整齐齐。半截蜡烛立在枕头上。')+'</p><p>老韩从床下摸出一包旧衣。'+(has('coffin')?'「你在空棺里找着的那件，昨晚一直在滴水。」':'「昨夜我撬开偏厅的空棺，只找着这个。领口有两行八字。」')+'</p><p>他把衣服摊在日光下。夹层里透出两个字。<b>阿棠。</b></p>'];
+ const choices=d===1?[['暂信沈福，记下「失足」',()=>{s.belief='信';write(s)}],['存疑，查查船上都有谁',()=>{s.belief='疑';write(s)}]]:d===2?[['当面追问沈老爷',askLord],['继续调查',null,'quiet']]:[['继续调查',null,'primary']];
+ panel('第'+nums[s.day]+'日 · 行动点已恢复',['','水缸里的人','有备而来的一跪','少了一张船牌','衣领里的名字'][d],lines[d],choices)
+}
+function enterRoom(){
+ impact('knock',3);
+ r.candle=390;scene('room',390,378,'light');
+ panel('精舍 · 有人在叫你的名字','笃、笃、笃……',rememberInk('「写字的，替我把那一个字念出来。」<p></p>','「写字的，那一格还空着吗？」<p></p>')+'窗纸上，一根手指正敲着烛光照亮的地方。<div class="note">绕过桌子，靠近烛台。按一下交互把它移到另一扇窗下，看看那根手指会怎样。</div>',[['靠近烛台',()=>aim(spots[0]),'primary']])
+}
+function useCandle(){
+ if(r.step==='green')return secondVoice();
+ if(!r.moved){
+ impact('knock',2);r.moved=true;r.candle=570;buildSpots();toast('烛光一挪，指头也跟到了右窗。',4);return
+ }
+ panel('敲声紧跟着光','它在找什么？',has('qing')?detail('qing'):'手指正贴着右窗最亮的一小块窗纸。',[['吹熄蜡烛，保持安静',()=>{scene('room',r.x,r.y,'listen');toast('敲声停了。隔扇后面有人在啃东西。')}],['应声问谁',()=>die('刚答了一声，窗外就有东西叫出了你的全名。')],['开窗查看',()=>{if(hurt(25))scene('room',r.x,r.y,'listen')}]],closePanel)
+}
+function listen(){
+ panel('精舍 · 隔扇后面','她在嚼蜡烛',
+ '<p>推开两屋之间的隔扇，阿青蹲在地上，像吃一截甘蔗似的，正一口一口嚼着白蜡。她的手却拼命敲着墙，敲'+taps(s.knock)+'下，停一停，再敲'+taps(s.knock)+'下。</p>'+
+ (has('qing')?'是你们约好的暗号。':'她的手好像还听自己使唤。'),
+ [['移开火光，握住她敲墙的手',wakeQing],['喊一声「阿青」',()=>{if(hurt(25))wakeQing('窗外也喊了一声「阿青」，一点不差。理智 −25。')}],['扑上去抢蜡烛',()=>{if(hurt(12))wakeQing('她循着烛光撞过来，你的肩膀磕上门框。理智 −12。')}]],closePanel)
+}
+function wakeQing(loss=''){
+ r.hand=loss?(loss.includes('25')?'voice':'wax'):'held';
+ impact('knock',s.knock);
+ panel('隔墙的暗号','「我刚才在水底下。」',
+ (loss?'<p class="red">'+loss+'</p>':'')+'<p>阿青咳出一小块蜡。「有人在水底唱戏。每唱一句，我就饿一点。」</p><p>她在你手心敲了'+taps(s.knock)+'下。「记住，让我先敲。它只会跟着学。」</p><p>窗前忽地亮起一点绿火。</p>',
+ [['带她进屋',()=>{scene('room',r.x,r.y,'green');toast('避开地上的黑影，吹灭窗前的火。')},'primary']])
+}
+function secondVoice(){
+ impact('knock');
+ panel('夜半 · 有人拍门','「是我，阿青。开一下门。」','你袖口被扯了扯。阿青就蹲在你脚边，两只手都攥着你的衣服。',[
+ ['把门抵住，等外面的人先敲',dawn],
+ ['敲'+taps(s.knock)+'下试探',()=>{if(hurt(12))panel('理智 −12','门板震了一下','你最后一下还没敲完，门外已经回了整整'+taps(s.knock)+'下。你和阿青合力抵住门。',[['守到天亮',dawn]])}],
+ ['开门看看',()=>die('门外的阿青笑了。屋里那双手，怎么也没能拉住你。')]])
+}
+function paper(){
+ scene('shop',411,436,'craft');
+ panel('偏厅 · 第一把火','「替身已死。」',
+ '<p>沈福从那三个空位里挑了一具纸人，掀布，点火。火舌舔上脸，纸糊的眼睛里分明有两粒漆黑的眼珠。</p><p>精舍那边有人短促地叫了一声。沈福在册子上画了个圈。「这位客人，今天算来过了。下一位。」</p>'+
+ '<div class="note">先取工具，再走到纸人面前使用。'+(has('yellow')?detail('yellow'):'纸人底座刻着「点睛者，替之」。')+'</div>',[['走向画笔',()=>aim(spots[0]),'primary']])
+}
+function setTool(tool){
+ r.tool=tool;buildSpots();toast('已拿到'+tool+'。回到纸人面前。',2)
+}
+function getTool(name){
+ if(r.desk!==3)return setTool(name);
+ panel('两只碟子','用什么点眉？','朱砂碟里的水有股腐味。旁边的旧碟刻着一枚指印。'+(has('yellow')?'<div class="note">'+records.yellow[5]+'</div>':''),[['取管家的朱砂',()=>setTool('朱砂')],['用中指血',()=>setTool('中指血')]],closePanel)
+}
+function nextTool(){
+ r.desk++;r.tool=null;buildSpots();
+ toast(['','眼珠在动，拿布遮住它。','纸人安静下来。取小纸鞋。','还差眉心的一点红。','鞋底传来一声轻响……'][r.desk])
+}
+function workOnPaper(){
+ if(r.desk===4){
+ const options=[['补好裂口，收起证据',()=>leaveShop(true)],['立刻离开',()=>leaveShop(false)]];
+ if(has('zhou'))options.unshift(['拿出断尖质问老周，再补鞋',confrontZhou]);
+ panel('鞋口裂了','「怎么还不走？」',
+ '伸手一摸，鞋底多了半枚锥尖。老周正从桌下缩回手，袖上又添了层纸灰。'+(has('zhou')?'断口恰好能和白天那把锥子拼上。':'他的袖口里，露出半截木柄。'),options);
+ return
+ }
+ if(!r.tool){aim(spots[0]);toast('先取来'+['画笔','蒙眼布','纸鞋','点眉颜料'][r.desk]+'。');return}
+ if(r.desk===0){
+ panel('画笔在手','纸人睁开了一道缝',has('eye')?records.eye[5]:'一笔落下，空白的眼眶里便有黑点追着笔尖转。',[['描出眼眶',nextTool],['点亮双眼',()=>die('它睁眼那一刻，你便成了替身。')]],closePanel);return
+ }
+ if(r.desk===1)return nextTool();
+ if(r.desk===2){
+ panel('纸皮薄如蝉翼','鞋子小了一号','硬套下去，鞋尖恐怕会破。',[['用力套鞋',()=>die('鞋尖戳穿了纸皮。纸人忽然站起来。')],['轻轻套鞋',nextTool]],closePanel);return
+ }
+ if(r.tool==='朱砂'){
+ if(!hurt(25))return;
+ r.enemies.push({x:250,y:383,min:110,max:490,dir:1,alert:0});
+ nextTool();toast('朱砂招来一只纸人，理智 −25。再检查鞋口。');return
+ }
+ nextTool()
+}
+function confrontZhou(){
+ r.calledOut=true;
+ panel('偏厅 · 断锥','「我就是试试它结不结实。」',
+ '你把两截锥子往桌上一拼。老周的脸白了。<p>「那仨死了，咱们才能活。今儿我想再活一夜。你能说你不想？」</p><p>老韩听见了，背过身去。</p>',
+ [['补好裂口，离开偏厅',()=>leaveShop(true),'primary']])
+}
+function leaveShop(patch){
+ r.patch=patch;if(!patch)r.speed=1.7;
+ r.blind=patch?3.8:1.6;
+ scene('yard',206,220,'paperBack');toast(patch?'鞋口缝好了，趁纸人还没睁眼，放下廊帘！':'纸人追得更快了。放下廊帘！')
+}
+function rowOut(){
+ scene('lake',460,475,'lights');
+ if(!has('sail'))return toast('三道倒影都跟着桨尖晃。',4);
+ speak('sail','码头 · 解缆','','船工把一根旧绳压在你脚边。','我教过你的，记着吗？回来靠哪儿，我替你留个活扣。',[
+ ['西边的缆桩。',()=>{r.ropeReady=true;toast('船工打了个结。返航时可以顺绳回西边。')}],
+ ['不用等我，我看岸上谁来接。']
+ ])
+}
+function chooseLight(i){
+ if(r.still<.65)return toast('水波未平。松开方向，稍等片刻。');
+ const valid=i===s.lamp;
+ panel('湖上 · '+nums[i+1]+'号灯','雾里有人招手',
+ (valid?'最后一道波纹过去，红灯和倒影接成一条直线。':'风停了，水里的灯还往一旁歪，像有人在底下扯。')+
+ (has('sail')?'<div class="note">船工嘱咐过，只有桩灯的倒影是直的。</div>':''),
+ [['向这盏灯划去',()=>{
+ if(!valid)return die('你把船靠了过去。那只招手的东西攀上船沿，把它的灯也拖下水。');
+ panel('木桩边 · 船板响了','有人从水下敲船',
+ '那东西贴着船底，从船尾摸到你脚下。桨边有包坟土，纸上印着「封口禁声」。',
+ [['喊守灯人来接',()=>die('还没喊完，水底下已经有人抢着替你答了。')],['用纸包封口，慢划',floatOut],['用桨拍水',()=>{if(hurt(25))floatOut('桨震得手臂发麻。理智 −25。')}]])
+ }],['再看看']],closePanel)
+}
+function floatOut(msg=''){scene('lake',r.x,r.y,'iron');toast(msg+'前面是守灯人的空船。')}
+function getPage(){
+ scene('lake',r.x,r.y,'return3');
+ panel('空船 · 夹在油布里','最后一行有两个名字',
+ '<p>守灯人的鞋搁在船头，鞋尖还在往下滴水。船里没人。油布里裹着一页十年前的花名册。</p><div class="note">'+detail('page')+'</div>'+rememberInk('<p>你把书铺的底稿压在旁边。你替人誊的那个「绣」字，恰好盖住了原册上的「棠」。红批里连个「代」字都没有。</p>','<p>你把底稿摊在湿纸上。留白处慢慢透出一个「棠」字。你认得那一捺，木字脚，落笔比别处重。</p>')+
+ (s.calledOut?'老周在码头向你招手。见你望过去，他把袖子卷了起来。':s.patch||has('zhou')?'老周在码头伸手。又是那只沾纸灰的袖子。':'岸边老周在招手。西边另有系缆桩。'),[...(r.ropeReady?[['沿船工留下的缆绳返航',()=>aim(spots[1]),'primary']]:[]),['收好残页，返航']])
+ still('ferry')
+}
+function land(){
+ panel('码头 · 老周','「还愣着干什么？我拉你！」','他的手掌朝外，抵在你胸前。西边有一根系缆。',[['抓住他的手',()=>{
+ r.landing=s.calledOut?'shallow':'pulled';
+ const loss=s.calledOut?12:50;
+ if(!hurt(loss))return;
+ panel('理智 −'+loss,s.calledOut?'只差半步':'他在往外推',
+ s.calledOut?'你叫了一声老韩。老周瞥见岸上有人，手松了，只绊得你一脚踏进浅水。':'你的脚悬了空。老周两手用力往前一送。水灌进领口，是阿青扑过来捞住了你。',
+ [['上岸',dawn]])
+ }],['避开他，去系缆桩',()=>aim(spots[1])]],closePanel)
+}
+function enterAltar(){
+ scene('altar',400,370,'offer');
+ panel('戏台 · 观众席上全是水','四份供，五只碗',
+ '<p>四张桌子底下，藏着一只小碗。一根细辫子从第一排椅背后头垂下来。</p><p>阿青临行说过：「我在精舍等你。今夜，不管谁叫我都不出门。」</p><div class="note">从下方横廊进入，沿红线直进直退。'+(has('fire')?detail('fire'):'香火最旺的那份快见底了。')+'</div>',[['持香入场',null,'primary']])
+}
+function offer(i){
+ if(!r.fed.length&&i!==s.hungry)return die('最旺的那炷香先烧到了根。你手里的供还没放稳，台下就有人端起了你的碗。');
+ r.fed.push(i);
+ if(r.fed.length===4){r.step='leave';toast('四供已换。有人从身后叫你的名字。')}
+ else toast(r.fed.length===1?'小碗空了。台下亮起一盏绿纸灯。':'退回下方横廊，再换一条直道。');
+ buildSpots()
+}
+function turn(){
+ panel('身后有人叫你','「客人，借个火。」','湿漉漉的袖子擦过你的脸。脚边落下一层泡烂的纸。',[['回头去看',()=>die('台下多了一位客人。你坐下以后，才看清自己刚才站的位置。')],['持香点头，等它过去',falseNews],['拔腿跑',()=>{if(hurt(25)){r.speed=1.6;falseNews()}}]])
+}
+function falseNews(){
+ panel('末锣未响 · 台口','「管家叫你回去，快！」',
+ '阿青气喘吁吁地从湖边跑来。台下的水已经漫过脚背，她的鞋却是干的。<p>台上的花旦唱完了一整句。几乎同时，湖上也有人在唱，偏偏空下了最后两声。</p>',
+ [['叫她先敲你们的暗号',challengeVisitor],['跟着她走',()=>die('你一离岗，观众齐齐站了起来。领路的人回过头，脸上一笔也没画。')],['举着香等到收锣',()=>stageBack('锣声一落，她便和台上的花旦一起，被风卷回了纸堆里。')]])
+}
+function challengeVisitor(){
+ const wrong=s.knock===4?2:s.knock+1;
+ impact('knock',wrong);
+ speak('qing','戏台下 · 末锣未响','还记得隔墙怎么敲吗？你先来。','她在供桌边敲了'+taps(wrong)+'下，立刻来牵你的手。','咱们说好的，就这么多。对吧？',[
+ ['没错。跟她走。',()=>die('她敲的是'+taps(wrong)+'下，你和阿青约的是'+taps(s.knock)+'下。你回头时，戏台上多了一张你的脸。')],
+ ['你敲错了。我守到收锣。',()=>stageBack('你把手背到身后。她等到锣响，慢慢瘪成了一张纸。')],
+ ['先告诉我，你怎么过的水？',()=>stageBack('她看看干净的鞋面，用力往水里踩。水穿过了她的脚。就在这时，末锣响了。')]
+ ],null,has('qing')||has('han2')?'<p class="earned">你记得，精舍里约的是'+taps(s.knock)+'下。</p>':'')
+}
+function stageBack(line){
+ scene('yard',925,217,'stageBack');
+ panel('末锣 · 湖上还在唱','台上的人被揭了下来',
+ line+'<p>灶火把纸花旦的脸烤得卷了边。湖上的女人还在等人接那两个音。</p>',[['回精舍找阿青',null,'primary']])
+}
+function saveQing(){
+ impact('knock',s.knock);
+ panel('精舍 · 半截白蜡','她又饿了',
+ '门里先敲了'+taps(s.knock)+'下。阿青嘴边都是蜡，手指还在使劲敲。'+(s.hand==='held'?'她朝你摊开手，等你像第一晚那样握住。':s.hand==='voice'?'窗外已经响起了你的声音，一遍一遍，叫她的名字。':'她记得第一晚的约定。'),
+ [['喊她的名字',()=>{if(hurt(25))saveQing()}],['移开烛台，照原样敲回去',dawn],['把她推出门，独自守夜',()=>{r.lost=true;dawn()}]])
+}
+function takeCoat(){
+ const known=has('coffin')||has('witness')&&has('family');
+ panel('精舍 · 床板下','衣服还在滴水',known?(has('coffin')?'你认得空棺里那块布。一拉衣角，整件衣裳就滑了出来。':'老吴告诉你她原来的名字，阿沅亲笔写过。顺着那个「棠」字，你一下就翻到了。'):'床底塞满了分给替身客的旧衣。逐件找出绣着「棠」字的那件要花 30 秒。',[['取出旧衣'+(known?'':' · 30 秒'),()=>{
+ if(!known)r.time-=30;
+ if(r.time<=0)return die('刚翻到那个「棠」字，第五通鼓就响了。');
+ r.coat=true;buildSpots();toast('旧衣入手，去送船码头。')
+ },'primary'],['暂时离开']],closePanel)
+}
+function boarding(){
+ if(!r.coat)return panel('送船码头','阿沅的手一直在抖','「他们连我娘一件衣裳都要扣下。我想再看一眼。你能回精舍一趟吗？」<p class="red">空手出发后无法中途回宅取衣。</p>',[['回去取旧衣',()=>aim(spots[0]),'primary'],['仍要空手出发',paperCoat]],closePanel);
+ paperCoat()
+}
+function paperCoat(){
+ panel('一鼓将起 · 船头','谁披上这件纸衣？',
+ '纸衣内衬缝着阿沅被改过的生辰。老周把它往你面前一推。「穿上好避邪。」<p>井口吹来一阵风。纸衣飘向谁，岸上的纸人就跟着转向谁。</p><div class="note">'+detail('drum')+'</div>',
+ [['把名签夹进老周的纸衣',()=>launch('zhou')],['自己披上，引开纸人',()=>launch('self')],['留在船头，谁也不穿',()=>launch('boat')]])
+}
+function launch(target){
+ r.target=target;scene('lake',460,485,'two');
+ toast('一鼓。船离了岸，沈福在背后收起跳板。')
+}
+function second(){
+ if(r.still<.8)return toast('二鼓响。松开方向，等船停稳再按停桨。');
+ scene('lake',r.x,r.y,'three');toast('船底的手松开了。前面有一道红影。')
+}
+function third(){
+ panel('三鼓 · 勿近','灰袍浮上了水面','衣裳里钻出一个穿红戏服的女人。灰袍下，是夜宴上净尘师太那双湿鞋。她哼起一支调子，空下最后两声。阿沅刚张嘴，就被沈福派来的船工捂住了。',[['迎上去看清楚',()=>die('她捧起你的衣角，一针针数完，将你认作了沈家人。')],['低头收桨，等她过去',()=>{
+ scene('lake',r.x,r.y,'four');toast('船擦过祭台。阿沅被拉上台去，快靠过去。')
+ }]])
+}
+function delivery(){
+ if(!r.coat)return die('阿沅在台上向你伸手。你把空手递过去，水里也伸出一双手。重打时先取旧衣。');
+ const options=[];
+ if(has('bar'))options.push([s.crossing.promise==='help'?'她推给那孩子的木板，救了他一命。':'她在那孩子掌心写过自己的名字。',()=>lastWords('child'),'proof']);
+ if(has('blood')&&!s.delivered)options.push(['带到老吴捎的那句话。「最后两声还归你。」',()=>lastWords('message'),'proof']);
+ if(has('curse'))options.push(['井石上写着「寄身即绝」。寄的是谁的寿？',()=>lastWords('stone'),'proof']);
+ options.push(['你想让我把这件衣裳给你吗？',()=>lastWords('ask')]);
+ options.push(['我要是带你直接回去，岸上会怎样？',()=>lastWords('return')]);
+ const greeting=s.delivered?'你捎来的话，我记着呢。要是让我接完那一声，她真认出我了，你知道会出什么事吗？':
+ has('family')||has('farewell')?'我的名字，你已经知道了。现在听我说完，先别递过来。':'我叫许沅。阿棠是我娘。沈家改过我的生辰，拿我寄了十年的寿。先别把衣裳递给我。';
+ speak('yuan','四鼓 · 祭台','','她抓住船舷，没去碰那件衣裳。',greeting,options)
+}
+function lastWords(topic){
+ const [reply,line]={
+ child:s.crossing?.promise==='help'?['你娘在船上救过一个孩子。他托我谢谢她。','我也不会游水。那年她在腰上绑了块木头，说好了回来教我。原来给了他。']:['你娘握着他的手，写了个棠字。','没纸的时候她也这么教过我。我的沅字，三点水，最后一点总挠得我笑。'],
+ message:['你娘托人带话。「最后两声还归你。」','我练了十年，早就唱准了。可只要接上这两声，再碰着她的衣裳，她就认得我了。'],
+ stone:['井石上说的「寄身」是谁？','是我。管家改过生辰，好让娘认不出我。认不出，就讨不回那十年。'],
+ ask:['你想要这件衣裳吗？','我想。我最想把它拿回去，往炉子边上一搁。娘嫌它潮，总要烤一烤才肯穿。'],
+ return:['要是带你直接回去呢？','我的命能保住。可你们得去坐那七张椅子，连死了的那几个都走不了。']
+ }[topic];
+ speak('yuan','祭台 · 潮水没过了台阶',reply,'她把手从领口边缩了回去。',line+'娘要认出我，寄在我身上的寿就会被收走。我会死，可你们能走。',[
+ ['我会把你说的记下来。',()=>speak('yuan','四鼓未歇','我会把你说的记下来。','她抬起头，直直地望着你。','我想让我娘认出我。可我也想活。你要是出去了，别跟人说是我自己愿意的。',[['听见岸上有人催船',chooseFate]])]
+ ])
+}
+function chooseFate(){
+ panel('四鼓未歇 · 送寿','旧衣在你手里',
+ '岸上的沈福大喊：「把衣裳收起来！送完寿，少夫人就能回家！」<p>湖上的人还在等最后两声。阿沅看着你。水已经漫过她的脚面。</p>'+
+ '<div class="note">递衣会让阿沅丧命。收回旧衣，七个替身将永远留在宅里。</div>',
+ [['让她按下血印，递出旧衣',()=>recognize(false)],['直接递衣 · 逃亡时间减半',()=>recognize(true)],['收回旧衣，留在宅里',refuse]])
+}
+function refuse(){
+ panel('收回旧衣','阿沅下了祭台',
+ '船靠了岸。阿沅一步一步走回厢房，门关上，里头很久才亮起灯。<p>第五通鼓响了。你想起身，才发现一双纸鞋已经把脚粘在地上。</p>',
+ [['让她回去 · 结束本局',()=>{r.refused=true;finish(true)}],['再想一想',chooseFate]])
+}
+function recognize(weak){
+ r.weak=weak;
+ panel('湖心 · 阿棠','「沅沅。」',
+ (weak?'她接过旧衣，反复摸着那个「娘」字。水面上的人迟疑了很久，直到阿沅唱起最后两个音。':'一枚红指印盖在旧针脚上。两行生辰的绣线一根根松开，露出底下那个「棠」字。')+
+ '<p>阿沅往前走了半步。「哎。」</p><p>她只答了这一个字。祭台沉了下去。岸上的寿灯一盏接一盏熄灭。阿棠转向沈宅，隔着湖水，叫了一声沈老爷的全名。</p><p>衣裳挂在船钩上。领子里露出两行针脚。</p>',
+ [['收好旧衣，带走证据 · 6 秒',()=>rowBack(true)],['放开船钩，立即返航',()=>rowBack(false)]])
+ still('altar')
+}
+function rowBack(keep){
+ r.kept=keep;
+ if(keep)r.time-=6;
+ if(r.time<=0)return die('旧衣捞了回来。第五通鼓也响了。');
+ scene('lake',r.x,r.y,'return5');
+ toast('五鼓之前，把船划回码头！')
+}
+function revenge(){
+ r.time=(s.qing?90:60)*(r.weak ? .5 : 1);
+ r.enemies=enemies();r.blind=3;
+ if(r.target==='zhou'){r.blind=8;r.enemies.splice(0,1)}
+ if(r.target==='self')r.speed=1.15;
+ scene('yard',798,542,s.qing?'rescue':'escape');
+ const cost={zhou:'纸人扑向老周。他一边扯纸衣一边喊：「我没穿她的衣裳！」你认得他领口那张签。',self:'你身上的纸衣贴得更紧了。纸人撇下老周，循着你追了过来。',boat:'纸衣留在船头。老周抢先跑进雾里，三只纸人堵上了主路。'};
+ panel('五鼓之前 · 偏门开了 '+r.time+' 秒','「这边！我在这儿！」',
+ '<p>沈老爷在正厅里应了一声。湖水从他嘴里涌了出来。老韩冲向偏门，沈福拿出那张收条。「领客钱，您也领了。」门边的纸人一把抱住了他。</p><p>'+cost[r.target]+'</p>'+(has('bar')?'<p>沈福冲到大门前。两根横木从外面一齐落下。「福哥，」门外有人轻轻问，「这回谁替你开门？」</p>':'')+'<p>水坑里传来阿青的喊声。'+(s.qing?'她明明说过，会在精舍等你。':'你昨晚亲手把她推出了门。')+'</p>',
+ [['不跟喊声走，看岸上的灯',()=>escapeRoad(false)],['朝水里的声音跑',()=>escapeRoad(true)]])
+}
+function escapeRoad(fooled){
+ if(fooled&&!hurt(12,'水里扯住了你的鞋尖。'))return;
+ r.green=has('sill');
+ if(r.green)toast('门槛下的绿灯亮了。沿途的积水正往地下退。',4);
+ else if(!fooled)toast(s.qing?'先去西南精舍找阿青。':'快去西墙偏门。')
+}
+function rescue(){
+ impact('knock',s.knock);
+ panel('精舍 · 熟悉的暗号响了'+taps(s.knock)+'下','这一次，她先敲了',
+ '一条湿纸绳缠住阿青的脚踝，把她往湖里拖。她攥住门框，一下，又一下。最后一下够不着了，她敲在了你的鞋面上。<p>老韩留在门缝里的小刀还在。她想站，腿却撑不住了。</p>',
+ [['割断纸绳，背她走 · 移速降低',()=>lastRun(true)],['松手，独自去偏门',()=>lastRun(false)]])
+}
+function lastRun(carry){
+ r.carry=carry;r.step='escape';r.immune=2;
+ buildSpots();toast(carry?'她抱住你的肩。「往左，门要合上了！」':'敲门声停了。')
+}
+function stoneShop(){
+ const opening=rememberInk('石匠拿手巾盖住了那个「绣」字。「你上回送来的样子。我记得，最后一笔挑得高。」','石匠拿手巾擦去碑上一个小小的问号。底下那一格，还是你当初留下的模样。');
+ panel('七日后 · 雾镇碑铺','「这一回，听谁的？」',
+ '<p>'+opening+'</p><p>你把旧衣铺在石凳上。石匠就着天光看了一阵，把那张红批撕了，另铺一张薄纸。</p><p>「正面刻许棠。背面还空着，想留句话吗？」</p>',
+ [['把那晚换人的经过刻上去。',()=>rubbing('truth')],['把她留给女儿的话刻上去。',()=>rubbing('song')],['只刻她自己的名字。',()=>rubbing('name')]]);
+ still('copy')
+}
+function rubbing(choice){
+ const lines={truth:'棠梨班许棠，代阿绣登船。',song:'沅沅，等娘回来，最后两声还归你。',name:'许棠'};
+ const extra=choice==='truth'?(has('bar')?'老吴等到最后一凿落下，递过去一张纸。「船是从外头闩的。要问谁看见的，你刻我的名。」':'石匠拿出往年的旧拓片，在「失足」两字上划了一道线。'):
+ choice==='song'?'岸边有孩子学着唱戏，唱到最后轻轻停了停。这一次，有个小姑娘笑嘻嘻地接了两声。':'石匠接过纸，没有再问她是谁家的女儿、谁家的娘。';
+ panel('七日后 · 拓片','第二十五个名字',
+ '<p class="speech">'+lines[choice]+'</p><p>'+extra+'</p><p>你收好拓片，走下石阶。回城的船第一次靠岸就接到了你。</p>',
+ [['回到标题',showTitle,'primary'],['再来一局',begin]]);
+ still('stone',choice)
+}
+function finish(bad){
+ if(!bad)add('price');
+ const saved=!!r.carry;
+ const index=bad?0:!saved?1:facts()>=6&&!s.deaths&&r.kept?3:2;
+ const story=[
+ r.refused?'寿宴撤席那晚，沈福把七张椅子重新摆好。你从纸糊的眼皮底下，看见阿沅端了一碗饭来。她把筷子放在你够得着的地方。':'沈福拿走你的定金，塞进一只新信封。他把数目改了改，正好够另一个人还清欠租。',
+ '旅店老板问几个人。你说一个。<p>夜里，窗上响了'+taps(s.knock)+'下。你等了很久，没听见下一轮。'+(r.kept?'搭在椅背上的旧衣还在滴水。':'')+'</p>',
+ '阿青坐在早点摊的长凳上，把伤腿架到另一张凳子上。老板端来两碗面。<p>「她叫什么？」阿青问。你在桌面上蘸着水写下一个「沅」。写完没多久，那个字就干了。</p>',
+ '早点摊上，阿青把湿衣摊在桌面，掀起领口。天光透过去，「棠」和「绣」终于分开了。<p>你向老板借了支笔，在花名册背面写下两行字。<br>「许棠，替阿绣登船。」<br>「许沅，许棠的女儿。」阿青看看那行字，朝灶台喊：「再添一碗面，一双筷子。」</p><p>老板问还有人来吗？</p><p>「不来了。」她说，「那碗别放葱。」</p>'][index];
+ const postscript=bad?rememberInk('<p>第二天，城南书铺又收到一本亡人册。末行那个「绣」字，还是你的笔迹。</p>','<p>书铺里那张底稿叫人取走了。最后一格里，添上了你的名字。</p>'):index===3?'':
+ rememberInk('<p>回书铺第一件事，你拆开誊本，把「绣」字圈了起来。旁边一行小字，写的是「许棠」。</p>','<p>回到书铺，你磨了半锭墨，只在留白处写下两个字。许棠。</p>');
+ const price=bad?'':'<p class="red">许沅死在祭台上。'+(saved?'你背着受伤的阿青出了偏门。':s.qing?'你松开了阿青的手。':'阿青没能熬过第四夜。')+(r.kept?'你带出了旧衣。':'旧衣沉进了湖底。')+'</p>';
+ write(null);
+ panel('雾宅夜话 · 终局',['留在宅里','少了一个人','逃出去了','天亮了'][index],story+postscript+price+
+ '<div class="note">真相 '+facts()+'/8　推论 '+s.links.length+'/6　死亡 '+s.deaths+' 次<br>行动用时 '+Math.floor(s.secs/60)+' 分 '+Math.floor(s.secs%60)+' 秒</div>'+
+ (index===2?'<p class="fine">带出旧衣、救下阿青、真相至少六项且零死亡，可见「天亮了」。</p>':''),[...(index===3&&s.origin?[["七日后，带旧衣去碑铺",stoneShop,'proof']]:[]),['再来一局',begin,'primary'],['回到标题',showTitle]])
+ still(bad?'banquet':saved?'ending':'window',index)
+}
+function pause(){
+ if(!s||modal)return;
+ panel('行程暂停','第'+nums[s.day]+(s.night?'夜':'日')+' · '+titles[s.day],(s.night?'返回标题后从当夜起点续行。':'白天的调查已记录。')+(localOK?'':'本页未开启持久存储。'),[['继续游戏',null,'primary'],['操作说明',()=>help(pause)],['音效 · '+(soundOn?'开':'关'),()=>{soundOn=!soundOn;if(soundOn)impact('knock');pause()}],['返回标题',()=>{if(!s.night)write(s);showTitle()}]],closePanel)
+}
+function objective(){
+ if(world==='hold')return {hatch:'钻出戏箱，去舱板的缝边看看。',voice:'隔板下伸出一只手。往右走，听她说话。',beam:'水漫上来了。去右边推开松动的木板。'}[s.crossing.part];
+ if(!s.night&&s.crossing?.part&&s.crossing.part!=='done'&&s.day>=4)return '偏门还有半段旧事。找老吴接着听，回想不耗行动点。';
+ if(!s.night)return !s.ap?'还能继续交谈、出示证物。准备好后按「入夜」。':s.day===1&&!has('qing')?'去找阿青。选你想说的话，听出蹊跷就追问。':'点名字交谈。有人不肯说实话时，试试拿出手记里的证物。';
+ return {
+ home:'回精舍。避开纸人和积水，灯笼圈内安全。',
+ light:r.moved?'跟到右窗，靠近烛台，想办法让敲声停下。':'绕过桌子去挪烛台，留心敲窗的手指。',
+ listen:'右墙传来啃咬声，去看看阿青。',green:'绕开移动黑影，吹灭右窗的绿火。',
+ paper:'去偏厅做纸人，手记可随时查证。',craft:r.tool?'拿着'+r.tool+'回纸人身旁，按「动手」。':['取画笔，给纸人画眼。','取蒙眼布，挡住它的视线。','取一双小纸鞋。','去点眉碟选颜料。','检查鞋口，再离开偏厅。'][r.desk],paperBack:'回精舍。放下廊帘可让纸人停步。',stage:'去戏台换四份供品。',offer:'已换 '+r.fed?.length+'/4　看香火，沿红线直进直退。',leave:'回到台口，持好手里的香。',stageBack:'回精舍找阿青。湖边有积水。',pier:'到湖边码头上船。',lights:r.still>.65?'水面已静。三盏灯，哪一盏才系在桩上？':'松开方向，停桨看倒影。',iron:'到湖心搜查守灯人的船。',return3:'靠岸。老周在招手，西侧有缆绳。',prepare:r.coat?'已带旧衣。去码头接阿沅。':'先找旧衣，或直接去送船码头。',two:'一鼓已响。到浮标前松开方向，停稳后收桨。',three:'三鼓勿近。在红影前收桨。',four:'四鼓返航前，去祭台听阿沅说完。',return5:'赶在第五鼓前回码头靠岸！',rescue:'去精舍辨认阿青。先听她敲门。',escape:'西墙偏门已开！躲过纸人，在偏门按出宅。'
+ }[r.step]
+}
+function label(id,str){if($(id).textContent!==str)$(id).textContent=str}
+function hud(){
+ if(!s||!r||world==='title')return;
+ const n=s.night,p=nearest();
+ label('day',world==='hold'?'十年前':'第'+nums[s.day]+(n?'夜':'日'));
+ const stats=world==='hold'?'<span class="gold">老吴 · 十二岁</span>':n?'<div>理智 '+r.hp+'<div id="meter"><div style="width:'+r.hp+'%"></div></div></div><span id="watch" style="color:'+(r.time<=20?'#ff9880':'#ffdb97')+'">'+Math.max(0,Math.ceil(r.time))+'s</span>':'<span class="gold">行动 '+s.ap+'/3</span><span class="count">真相 '+facts()+'/8</span>';
+ if($('stats').dataset.last!==stats){$('stats').innerHTML=stats;$('stats').dataset.last=stats}
+ label('goal',objective());
+ $('guide').hidden=!p||spots.length===1;
+ $('extra').hidden=n;
+ label('extra',world==='hold'?'回到偏门':'入夜');
+ label('action',p?p.act:'引路');
+ if(world==='hold'){$('guide').hidden=true;return}
+ if(!n){$('guide').hidden=!!(!p&&!s.qing)||(!p&&!!s.report);label('guide',!p?'派阿青':'引路')}
+ else label('guide','引路')
+}
+$('book').onclick=()=>notebook();$('pause').onclick=pause;$('extra').onclick=()=>world==='hold'?returnToGate():confirmNight();
+$('guide').onclick=()=>{if(!s.night&&!nearest()&&s.qing&&!s.report)dispatch();else guide()};
+$('action').onclick=use;
+addEventListener('keydown',e=>{
+ if(modal){
+ if(e.key==='Escape'&&exitPanel){const fn=exitPanel;closePanel();if(fn!==closePanel)fn()}
+ return
+ }
+ if(!s)return;
+ const k=e.key.toLowerCase();
+ if(['tab',' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
+ if(e.repeat)return;
+ if(k==='escape')pause();else if(k==='tab')notebook();else if(k==='e'||k===' ')use();
+ else keys[k]=true
+});
+addEventListener('keyup',e=>{delete keys[e.key.toLowerCase()]});
+addEventListener('blur',()=>{stop();if(s?.night&&!modal)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(s?.night&&!modal)pause()}});
+$('view').onpointerdown=e=>{
+ if(modal||!s)return;
+ const rect=$('view').getBoundingClientRect(),x=(e.clientX-rect.left)/camera.zoom+camera.x,y=(e.clientY-rect.top)/camera.zoom+camera.y;
+ const p=spots.find(o=>Math.abs(x-o.x)<Math.max(40,o.label.length*10+10)&&y>o.y-(world==='altar'?150:71)&&y<o.y+24);
+ if(p)return aim(p);
+ if(world==='hold'&&spots[0]&&Math.abs(x-spots[0].x)<130&&Math.abs(y-spots[0].y)<94)return aim(spots[0]);
+ focusId=null;travel(x,y)
+};
+function drag(e){
+ const b=$('stick').getBoundingClientRect(),dx=e.clientX-b.x-b.width/2,dy=e.clientY-b.y-b.height/2;
+ const m=Math.max(30,Math.hypot(dx,dy));stick={x:dx/m,y:dy/m};
+ $('knob').style.transform='translate('+stick.x*28+'px,'+stick.y*28+'px)'
+}
+$('stick').onpointerdown=e=>{$('stick').setPointerCapture(e.pointerId);drag(e)};
+$('stick').onpointermove=e=>{if($('stick').hasPointerCapture(e.pointerId))drag(e)};
+$('stick').onlostpointercapture=stop;
+function altarRoute(p){
+ const lane=clamp(Math.round((r.x-145)/170),0,3);
+ const x=145+170*lane;
+ if(r.y<291&&Math.abs(p.x-x)>35)route.push({x,y:310});
+ if(p.y<291){route.push({x:p.x,y:310})}
+ route.push({x:p.x,y:p.y})
+}
+function move(dt){
+ let dx=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))+stick.x;
+ let dy=Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))+stick.y;
+ let speed=(world==='lake'?99:world==='room'?130:r.carry?112:151)*dt;
+ if(Math.hypot(dx,dy)>.15){route=[];focusId=null}
+ else{
+ while(route.length&&dist(r,route[0])<1.5)route.shift();
+ if(!route.length){r.move=false;return}
+ dx=route[0].x-r.x;dy=route[0].y-r.y;speed=Math.min(speed,Math.hypot(dx,dy))
+ }
+ const m=Math.hypot(dx,dy)||1;let x=r.x+speed*dx/m,y=r.y+speed*dy/m;
+ if(world==='altar'&&y<291){
+ const lane=145+170*clamp(Math.round((r.x-145)/170),0,3);
+ if(Math.abs(x-lane)>28){if(r.y>=291)y=r.y;else x=r.x}
+ }
+ const ox=r.x,oy=r.y;
+ if(!blocked(x,r.y))r.x=x;
+ if(!blocked(r.x,y))r.y=y;
+ r.move=Math.hypot(r.x-ox,r.y-oy)>.01;
+ if(!r.move)route=[]
+}
+function safe(){return lamps.some(([x,y])=>Math.hypot(r.x-x,r.y-y)<57)}
+function shadowX(){return 565+Math.sin(ticks*2.2)*82}
+function escaping(){return r.step==='escape'||r.step==='rescue'}
+function update(dt){
+ if(!s||modal)return;
+ s.secs+=dt;move(dt);soundscape();glimpse();
+ if(!s.night)return;
+ r.time-=dt;
+ if(r.time<=0)return die(escaping()?'偏门在你面前合拢了。':s.day===5?'第五鼓已响，船再也回不来了。':'时辰已到，沈福来收人了。');
+ r.immune-=dt;r.blind-=dt;
+ if(world==='lake'){r.still=r.move?0:r.still+dt;return}
+ if(world==='room'&&r.step==='green'&&r.immune<=0&&Math.hypot(shadowX()-r.x,226-r.y)<38){r.immune=1.3;hurt(16,'踩中了黑影')}
+ if(world!=='yard')return;
+ const wet=!r.green&&puddles.some(([x,y])=>((r.x-x)/43)**2+((r.y-y)/19)**2<1);
+ if(wet&&!r.wet){
+ if(!hurt(12,'水里认鞋尖'))return;
+ r.enemies.slice().sort((a,b)=>dist(a,r)-dist(b,r))[0].alert=3
+ }
+ r.wet=wet;
+ const protectedByLamp=safe();
+ for(const enemy of r.enemies){
+ if(r.blind>0)continue;
+ enemy.alert-=dt;
+ const speed=[0,48,57,70,76,88][s.day]*dt*r.speed;
+ const chase=!protectedByLamp&&(enemy.alert>0||dist(r,enemy)<138||escaping());
+ if(chase){
+ const d=dist(r,enemy)||1;
+ const x=enemy.x+speed*(r.x-enemy.x)/d,y=enemy.y+speed*(r.y-enemy.y)/d;
+ if(!blocked(x,enemy.y))enemy.x=x;
+ if(!blocked(enemy.x,y))enemy.y=y
+ }else{
+ if(enemy.x>=enemy.max)enemy.dir=-1;if(enemy.x<=enemy.min)enemy.dir=1;
+ if(blocked(enemy.x+speed*enemy.dir,enemy.y))enemy.dir*=-1;
+ if(!blocked(enemy.x+speed*enemy.dir,enemy.y))enemy.x+=speed*enemy.dir
+ }
+ if(!protectedByLamp&&dist(r,enemy)<31&&r.immune<=0){
+ r.immune=1;if(!hurt(16,'纸人贴身'))return
+ }
+ }
+}
+
+// 画面
+let c;
+const pi=Math.PI;
+function size(el){
+ const b=el.getBoundingClientRect(),ratio=Math.min(2,window.devicePixelRatio||1);
+ if(el.width!==Math.round(b.width*ratio)||el.height!==Math.round(b.height*ratio)){el.width=Math.round(b.width*ratio);el.height=Math.round(b.height*ratio)}
+ c=el.getContext('2d');c.setTransform(ratio,0,0,ratio,0,0);return [b.width,b.height]
+}
+function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function oval(x,y,w,h,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,2*pi);c.fill()}
+function path(pts,color,thick=0){
+ c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+ if(thick){c.strokeStyle=color;c.lineWidth=thick;c.stroke()}else{c.closePath();c.fillStyle=color;c.fill()}
+}
+function grad(y,h,a,b){const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+function glow(x,y,radius,color){const g=c.createRadialGradient(x,y,0,x,y,radius);g.addColorStop(0,color);g.addColorStop(1,'transparent');rect(x-radius,y-radius,radius*2,radius*2,g)}
+function ink(txt,x,y,size=16,color='#ffe9bd',font='KaiTi,serif'){
+ c.font=size+'px '+font;c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.fillText(txt,x,y)
+}
+let seed=1234;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function lantern(x,y,k=1){
+ c.save();c.translate(x,y);c.scale(k,k);
+ glow(0,0,43,'#ff682acf');rect(-1,-23,2,48,'#532725');oval(0,0,10,13,'#ae3025');oval(0,0,7,12,'#f05d36');oval(-1,-1,3,10,'#ffab65');
+ for(let a of [-13,11])rect(-6,a,12,3,'#50201b');rect(-1,15,2,8,'#ce4125');c.restore()
+}
+function roof(x,y,w,h,color,edge){
+ const points=[];
+ for(let i=0;i<=20;i++){
+ const f=i/20;
+ points.push([x+w*f,y+h*(1-.32*Math.pow(Math.abs(f*2-1),5))])
+ }
+ path([[x+w*.19,y],[x+w*.81,y],...points.slice().reverse()],color);
+ for(let i=0;i<21;i++)path([[x+w*(.19+.62*i/20),y],points[i]],edge,1.2);
+ path(points,edge,3);path([[x+w*.16,y-3],[x+w*.22,y],[x+w*.78,y],[x+w*.84,y-3]],edge,3)
+}
+function drawTitle(){
+ if(world!=='title')return;
+ const [w,h]=size($('art'));seed=373;
+ const z=Math.max(w/1440,h/850),origin=w*(w<h ? .81 : .69);
+ c.translate(origin,h*.62);c.scale(z,z);
+ rect(-1800,-1200,3600,1200,grad(-580,580,'#0b202a','#76958e'));
+ glow(50,-300,310,'#c2d8b04f');oval(52,-299,88,88,'#dee0bd');
+ c.save();c.beginPath();c.arc(52,-299,88,0,pi*2);c.clip();
+ for(let i=0;i<360;i++)oval(random()*180-38,random()*180-389,random()*17,random()*6,'#30525709');
+ c.restore();
+ for(let j=0;j<4;j++){
+ let pts=[[-1600,0]];
+ for(let i=-1600;i<1200;i+=12){
+ const y=-196+j*48+Math.sin(i*.009+j*2)*56+Math.sin(i*.023)*18-random()*11;
+ pts.push([i,y])
+ }
+ path([...pts,[1200,0]],['#50767a','#345863','#23424a','#112e37'][j]);
+ for(let i=0;i<75;i++)oval(random()*2100-1200,-185+j*42+random()*75,random()*240,random()*8,'#b7c9b40d')
+ }
+ function house(x,y,width,levels){
+ for(let j=0;j<levels;j++){
+ const a=width*(1-j*.15),b=y-j*61;
+ rect(x-a*.41,b-59,a*.82,68,'#101e24');
+ for(let i=-3;i<=3;i++){
+ const tx=x+i*a*.105;
+ if(random()>.26){
+ glow(tx,b-22,35,'#ef764330');rect(tx-9,b-42,18,31,'#b65537');rect(tx-7,b-40,14,29,'#e59d65');
+ for(let p=-5;p<=5;p+=5)rect(tx+p,b-40,1,29,'#462921');
+ rect(tx-8,b-27,16,2,'#412821')
+ }
+ }
+ roof(x-a/2,b-106,a,59,'#0c1b21','#243538')
+ }
+ }
+ house(-265,-16,257,1);house(240,-11,253,1);house(0,-21,345,3);
+ for(let x=-410;x<413;x+=29)rect(x,-31,4,30,'#161f22');
+ rect(-410,-26,826,5,'#0d1c20');rect(-540,-8,930,12,'#102123');
+ for(const x of [-313,-172,-105,105,172,313])lantern(x,-40,1.1);
+ rect(-1700,0,2800,1300,grad(0,375,'#426064','#0a1d26'));
+ for(let i=0;i<1900;i++){
+ let x=random()*1900-1200,y=random()*400;
+ rect(x,y,random()*60,random()*1.8,random()>.5?'#cbdbc117':'#071e2638')
+ }
+ for(const x of [-313,-172,-105,105,172,313,40]){
+ for(let i=0;i<95;i++){
+ const y=random()**2*220;
+ rect(x+(random()-.5)*(30+y*.42),y,random()*24,random()*2,x===40?'#f2edc235':'#f07b464d')
+ }
+ }
+ for(let i=0;i<110;i++)oval(random()*1900-1200,random()*126-67,30+random()*340,random()*13,'#b6c6b609');
+ // 一叶小舟与纸伞
+ c.save();c.translate(-62,136);
+ path([[-115,-26],[-70,-12],[97,-11],[126,-27],[90,3],[-74,3]],'#09151a');
+ path([[-80,-70],[41,16]],'#131f22',4);
+ path([[-17,-12],[-12,-54],[0,-69],[19,-49],[22,-12]],'#801f21');
+ oval(1,-61,12,14,'#0a1418');rect(15,-89,2,61,'#2b1a18');
+ path([[-41,-64],[-14,-87],[14,-95],[40,-89],[69,-73],[34,-74],[-5,-70]],'#a52d25');
+ for(let x=-40;x<69;x+=14)path([[14,-95],[x,-67-x*.08]],'#e37a535c',1);
+ lantern(82,-29,.78);c.restore();
+ for(let i=0;i<80;i++)rect(random()*190-147,142+random()*19,random()*58,1,'#07141596');
+ for(let i=0;i<55;i++){
+ let x=random()*860-545,y=random()*680-405;
+ if(Math.abs(x)<270&&y>-240&&y<0)continue;
+ c.save();c.translate(x,y);c.rotate(random()*pi);oval(0,0,random()*6+1,1.7,'#c1513d');c.restore()
+ }
+ for(let i=0;i<65;i++){
+ const x=random()*440+105;
+ let pts=[];
+ for(let j=0;j<17;j++){
+ const y=-603+j*(10+random()*12);
+ const a=x-Math.sin(j*.15)*46;
+ pts.push([a,y]);if(j>3)oval(a-4,y,4,13,'#0c2127')
+ }
+ path(pts,'#0c2127',1.4)
+ }
+ c.setTransform(1,0,0,1,0,0);
+ const g=c.createLinearGradient(0,0,$('art').width*.63,0);
+ g.addColorStop(0,'#07171efc');g.addColorStop(.46,'#07171ea6');g.addColorStop(1,'transparent');
+ rect(0,0,$('art').width,$('art').height,g);
+ rect(0,0,$('art').width,$('art').height,grad(0,$('art').height,'#030e1526','#07121b33'))
+}
+// 情节插图与实时场景共用笔触，绘制时不改变主画布或地图随机种子。
+function grain(w,h,count){
+ for(let i=0;i<count;i++)rect(random()*w,random()*h,random()*2+.3,random()*1.6+.1,random()>.35?'#f5d99e16':'#190f1640')
+}
+function wood(w,h){
+ rect(0,0,w,h,grad(0,h,'#221d1d','#56382c'));
+ for(let i=0;i<h;i+=30){
+ rect(0,i,w,2,'#17171b');
+ for(let j=0;j<24;j++)rect(random()*w,i+random()*28,random()*180,random()+.4,random()>.4?'#a6674142':'#0c0f143a')
+ }
+}
+function candle(x,y,h){
+ glow(x,y-h,148,'#f29b3e92');oval(x,y+8,32,8,'#21171c');
+ oval(x,y+4,26,6,'#987343');oval(x,y,27,5,'#352221');
+ rect(x-10,y-h,20,h,grad(y-h,h,'#ec5935','#742e26'));
+ oval(x,y-h,10,3,'#ffa959');rect(x-7,y-h,3,h*.43,'#ffbd7977');
+ rect(x-1,y-h-10,2,9,'#4e2c19');glow(x,y-h-17,39,'#ffdb69b8');
+ path([[x-7,y-h-15],[x+5,y-h-42],[x+8,y-h-13],[x,y-h-7]],'#ffe57a');oval(x,y-h-17,4,9,'#fff9be')
+}
+function inkNight(kind){
+ rect(0,0,640,180,grad(0,180,'#0c1f2b','#91b5a6'));
+ const moon=kind==='ferry'?164:415;
+ glow(moon,38,96,'#b5ebe08d');oval(moon,38,26,26,'#e8e1bd');
+ for(let i=0;i<3;i++){
+ const ridge=[[0,110]];
+ for(let x=0;x<670;x+=12)ridge.push([x,52+i*15+11*Math.sin(.035*x+i)+random()*8]);
+ path([...ridge,[660,123],[0,123]],['#31515765','#1a454997','#0d282eec'][i])
+ }
+ rect(0,99,640,82,grad(99,82,'#456c70','#102932'));
+ for(let i=0;i<280;i++){
+ const x=random()*640,y=99+random()*81;
+ rect(x,y,random()*42,random()*2,Math.abs(x+12-moon)<30?'#dad6ad87':'#90b8b447')
+ }
+ for(let i=0;i<9;i++)oval(random()*640,random()*36+70,130,4+random()*6,'#cceae224');
+ if(kind==='window'){
+ rect(0,0,92,180,'#0a151d');rect(540,0,100,180,'#0f1b20');
+ for(let x=88;x<558;x+=58){rect(x,0,8,180,'#181e23');rect(x,17,26,5,'#181e23');rect(x+25,0,5,22,'#181e23')}
+ rect(84,43,468,6,'#181e23');rect(84,146,468,8,'#181e23');
+ for(let i=0;i<68;i++){const x=99+random()*442,y=random()*144;rect(x,y,1,random()*21,'#d2e1d65c')}
+ rect(0,155,640,25,'#281f20');candle(127,160,66);
+ path([[262,180],[283,115],[314,84],[352,90],[380,117],[421,180]],grad(84,120,'#a44035','#310f1b'));
+ oval(335,76,23,29,'#b0af94');
+ oval(328,60,32,32,'#0d161b');
+ path([[296,59],[319,39],[354,54],[337,72],[327,113],[306,159],[306,121],[276,167],[293,101]],'#0c161c');
+ for(let i=0;i<23;i++){let x=random()*46+297;path([[x,63],[x-5,96],[x-16,123+random()*54]],'#0c171bd9',1.6)}
+ path([[348,65],[358,54],[360,87],[374,145],[353,102]],'#13191e');
+ path([[341,89],[349,88]],'#873125',1.3);
+ path([[373,159],[416,106],[452,121],[443,180],[402,180]],'#8e3028');
+ oval(441,103,10,14,'#aeb99f');
+ for(let j=0;j<4;j++)path([[436+j*4,103],[439+j*5,91-j*2],[437+j*6,85-j*3]],'#b4b797',3);
+ for(let i of [310,349,444])oval(i,149+random()*19,1.3,3.8,'#adddd5')
+ }else if(kind==='ferry'){
+ path([[199,94],[248,108],[475,104],[550,86],[531,113],[464,124],[263,127],[222,117]],'#111c21');
+ path([[213,103],[252,112],[467,110],[536,96]],'#9d6943',2.5);
+ rect(294,71,161,35,'#31201d');
+ for(let i=0;i<9;i++){rect(301+i*17,74,12,21,'#b96033');rect(306+i*17,74,2,21,'#402429')}
+ path([[256,55],[300,58],[330,39],[410,39],[442,56],[486,51],[457,67],[292,71]],'#101c20');
+ path([[258,56],[301,60],[333,42],[407,42],[441,57],[485,53]],'#5c6b61',2);
+ for(const x of [281,465]){lantern(x,84,.73);for(let i=0;i<15;i++)rect(x-14+random()*16,125+random()*50,random()*17,2,'#dc62377e')}
+ path([[398,106],[399,6],[468,16],[420,24],[399,23]],'#812823');rect(397,5,3,102,'#1d2020');
+ for(let i=0;i<26;i++){let x=570+random()*110;path([[x,185],[x-12,147],[x-42,105+random()*50]],'#0c2129',1+random()*4)}
+ }else{
+ oval(312,126,176,12,'#0d2025');
+ for(const x of [192,430]){rect(x,68,6,61,'#40201d');lantern(x,77,.88)}
+ for(const [x,k] of [[269,1.08],[349,.88]]){
+ c.save();c.translate(x,127);c.scale(k,k);
+ path([[-33,0],[-14,-59],[13,-59],[30,0]],x===269?'#a52d29':'#e2b89a');
+ oval(0,-72,15,18,'#121c21');oval(3,-88,9,8,'#121c21');path([[-11,-73],[9,-72],[14,-29],[-18,-4]],'#121c21');c.restore()
+ }
+ path([[273,84],[316,102],[350,85]],'#973c32',9);
+ for(let i=0;i<50;i++)rect(245+random()*119,135+random()*45,random()*25,1.6,'#cd493c6a')
+ }
+}
+function soup(x,y,k,onion){
+ c.save();c.translate(x,y);c.scale(k,k);
+ oval(5,5,42,39,'#120d12a3');oval(0,0,38,38,'#d3cbb0');oval(0,0,35,35,'#37606b');oval(0,0,33,33,'#ebdfbb');oval(0,0,29,29,'#ba8450');
+ for(let i=0;i<9;i++){c.beginPath();c.arc(random()*9-5,random()*8-4,10+random()*13,i*.89,i*.89+3.6);c.lineWidth=1.8;c.strokeStyle='#f7dc99';c.stroke()}
+ if(onion)for(let i=0;i<12;i++)rect(random()*26-13,random()*26-13,4,4,'#496540');
+ c.restore()
+}
+function still(kind,mode){
+ const board=document.createElement('canvas');
+ board.width=1280;board.height=360;board.className='vignette';board.setAttribute('aria-hidden','true');
+ $('panel').classList.add('sceneCard');$('copy').prepend(board);
+ const prev=c,oldSeed=seed;
+ try{
+ c=board.getContext('2d');c.scale(2,2);seed=746;
+ if(['ferry','window','altar'].includes(kind))inkNight(kind);
+ else{
+ wood(640,180);
+ if(kind==='stone'){
+ rect(0,0,640,180,grad(0,180,'#7b8f84','#283f3a'));
+ glow(148,25,240,'#e0d99ab0');
+ for(let j=0;j<21;j++){const x=random()*640;path([[x,0],[x+6,45],[x-22,93+random()*76]],'#17363277',2);for(let i=0;i<7;i++)oval(x-6*i+14,60+j*2+i*12,4,10,'#294d4088')}
+ rect(187,148,275,20,'#242f2b');rect(199,132,249,21,'#3a4640');
+ path([[218,146],[218,33],[247,12],[395,12],[424,33],[424,146]],grad(0,158,'#42514a','#1c292a'));
+ path([[230,139],[230,40],[251,23],[389,23],[412,40],[412,139],[230,139]],'#a39466',1.7);
+ ink('許',320,60,39,'#ddbd73');ink('棠',320,108,39,'#ddbd73');
+ if(mode==='song'){oval(362,153,11,9,'#c9b37c');rect(361,149,2,13,'#5c4930');path([[357,145],[351,131],[367,139],[379,130],[365,145]],'#ac3526',3)}
+ for(let i=0;i<9;i++){let x=random()*420+100,y=random()*25+151;oval(x,y,6,2.5,'#dbb971')}
+ }else if(kind==='copy'){
+ glow(300,70,290,'#ffaf5b96');c.save();c.translate(308,90);c.rotate(-.087);
+ rect(-176,-110,354,225,'#28191e');rect(-182,-114,355,220,grad(-110,220,'#c5935e','#f4d793'));
+ for(let x=-169;x<168;x+=36)rect(x,-107,1,214,'#9b4a3c82');
+ for(let y of [-49,-45,62,66])rect(-170,y,324,1,'#943d29a3');
+ ['沈記船行','亡人冊','貳拾肆','趙福全','貳拾伍','阿　'].forEach((name,i)=>[...name].forEach((ch,j)=>ink(ch,137-36*i,-30+j*24,21,'#322a20')));
+ ink('繡',-89,29,27,'#a22c22');
+ c.save();c.translate(-132,-13);c.rotate(.11);rect(-17,-17,34,34,'#a33826');rect(-14,-14,28,28,'#e3ad78');ink('沈',0,1,25,'#9c3825');rect(10,11,8,7,'#e3ad78');c.restore();
+ for(let i=0;i<17;i++)oval(random()*41-68,random()*33-6,random()*9,random()*12,'#69573611');
+ rect(-46,57,11,2,'#362e25');grain(174,76,300);c.restore();
+ candle(63,145,71);oval(553,56,43,31,'#201e20');oval(553,52,36,23,'#383433');oval(553,49,29,18,'#131a1c');
+ path([[298,109],[339,99],[639,166],[637,179],[338,113]],'#17171b');
+ path([[343,103],[641,169]],'#d69950',6);path([[298,109],[327,100],[341,102],[338,112],[325,115]],'#312621');path([[338,101],[335,114]],'#af5232',4)
+ }else if(kind==='ending'){
+ glow(311,80,401,'#f9c977');rect(0,0,640,180,'#ffcf8225');
+ for(const x of (mode===3?[136,319,500]:[211,429])){
+ soup(x,103,1.42,x!==319);
+ for(let y of [0,6])path([[x-66,164+y],[x+66,154+y]],'#3b231b',3);
+ for(let i=0;i<3;i++){c.beginPath();let a=x-23+i*19;c.moveTo(a,87);c.bezierCurveTo(a-20,57,a+46,31,a-9,6);c.lineWidth=5;c.strokeStyle='#ffffde60';c.stroke()}
+ }
+ }else{
+ glow(320,90,362,'#ec98414f');
+ for(const [x,y] of [[93,46],[222,46],[351,46],[480,46],[93,130],[222,130],[351,130],[480,130]]){
+ if(x!==480||y!==130)soup(x,y,.83,true);
+ else if(kind==='banquet'){
+ oval(x,y,42,27,'#71b5bb42');for(let i=0;i<5;i++)oval(x+i*10-18,95+Math.abs(i-2)*4,4,12,'#7ca3a47f')
+ }
+ for(const d of [0,7])path([[x+40+d,y-28],[x+50+d,y+32]],x===480&&y===130?'#ec4d33':'#e5bb7a',3)
+ }
+ candle(591,135,72)
+ }
+ }
+ grain(640,180,3600);
+ const v=c.createRadialGradient(320,89,104,320,89,350);v.addColorStop(0,'#0a181b00');v.addColorStop(1,'#050c12a8');rect(0,0,640,180,v)
+ }finally{c=prev;seed=oldSeed}
+}
+const crates=[[73,209],[121,245],[374,298],[470,321],[538,213],[766,199]];
+function hold(){
+ seed=475;
+ rect(0,0,950,490,grad(0,490,'#09181f','#345963'));
+ for(let i=0;i<160;i++){
+ const y=random()*490;
+ rect(random()*950+Math.sin(y+ticks)*12,y,12+random()*44,1.3,'#9fc4c141')
+ }
+ path([[4,8],[922,8],[946,205],[916,421],[787,458],[129,457],[25,409],[8,255]],'#281d1d');
+ c.save();c.translate(32,20);wood(884,387);c.restore();
+ for(let i=0;i<30;i++){rect(31+30*i,24,29,119,grad(24,119,'#120f15','#52352a'));rect(33+i*30,32,2,98,'#e9b56829')}
+ rect(26,136,898,15,'#1a171c');rect(32,141,886,3,'#bc8656');
+ for(const x of [62,205,412,533,734,875]){rect(x-10,12,20,143,'#241919');rect(x-8,19,3,119,'#a76c4552')}
+ for(const x of [105,528,791]){rect(x,3,2,59,'#170f10');lantern(x,71,1.35);glow(x,99,130,'#ff7d314d')}
+ for(const x of [247,315]){
+ rect(x,35,66,102,'#251e1d');rect(x+5,40,55,96,'#573528');
+ for(let j=0;j<3;j++)rect(x+9+17*j,42,14,92,'#442b25')
+ }
+ rect(311,40,4,90,'#ffc879');rect(225,65,172,12,'#221717');rect(225,91,172,11,'#211517');
+ for(const x of [265,350]){rect(x,58,9,57,'#7b583b');oval(x+4,84,3,3,'#ae8667')}
+ if(s.crossing.route==='seal'){
+ c.save();c.translate(315,93);c.rotate(.32);rect(-32,-6,64,12,'#e7ca91');rect(-6,-6,12,12,'#a52e22');c.restore()
+ }
+ path([[308,135],[321,135],[389,357],[368,355]],'#ffd68623');glow(315,132,83,'#eca24770');
+ ink('大　舱',315,24,16,'#d4ac7d');
+ for(const [x,y] of crates){
+ oval(x+2,y+3,53,9,'#080f16a3');rect(x-44,y-45,88,45,'#3c1e1e');rect(x-40,y-41,80,36,'#783428');rect(x-44,y-30,88,3,'#d5a057');
+ for(const d of [-33,29])rect(x+d,y-45,4,45,'#bc8950');rect(x-5,y-31,10,10,'#ebbd6b')
+ }
+ for(let i=0;i<3;i++){rect(245+31*i,344,25,51,'#3b2822');rect(248+31*i,344,2,50,'#886453')}
+ for(let x of [896,64]){oval(x,358,20,15,'#2c1d16');oval(x,354,18,12,'#805642');for(let i=0;i<4;i++)rect(x-20,340+i*5,40,3,'#ae8d64')}
+ const stage=s.crossing.part;
+ if(stage!=='hatch'){
+ rect(593,123,120,15,'#130e15');glow(647,165,65,'#f98b4b51');
+ path([[621,125],[666,125],[662,163],[632,163]],'#98302c');
+ oval(648,165,12,14,'#d69e7b');
+ for(let i=0;i<4;i++)rect(636+i*6,169,4,15+Math.sin(i+ticks*2)*4,'#dfa581');
+ rect(636,175,5,6,'#e9c664')
+ }
+ if(stage==='beam'){
+ rect(23,143,906,275,grad(143,269,'#18495429','#237787a8'));
+ for(let j=0;j<86;j++){let x=random()*870+32,y=235+random()*178;rect(x+Math.sin(j+ticks)*8,y,random()*36,2,'#c2d4be5c')}
+ c.save();c.translate(828,326+Math.sin(ticks*3)*4);c.rotate(-.45);rect(-67,-11,134,22,'#9b6e43');rect(-67,-9,134,3,'#d6ae64');c.restore()
+ }
+ for(let i=0;i<73;i++){let x=random()*926,y=137+random()*245;oval(x+Math.sin(i+ticks*.7)*9,y+Math.cos(i+ticks)*5,1,1,'#ffeab262')}
+}
+function air(w,h){
+ if(world==='yard'||world==='lake'||world==='hold'){
+ const outside=world!=='hold',storm=s.day===3&&outside;
+ if(world==='yard'&&!s.night){
+ rect(0,0,w,h,['','#ffd2910a','#2333462b','#182d474f','#99553624','#34425237'][s.day]);
+ if(s.ap<=1)rect(0,0,w,h,grad(0,h,'#38354326','#d5813b24'))
+ }
+ if(storm){
+ for(let j=0;j<85;j++){
+ let x=((41*j-ticks*55)%(w+20)+w+20)%(w+20),y=(j*69+ticks*367)%(h+11);
+ path([[x,y],[x-2,y+11]],'#d5f3fb51',1)
+ }
+ }
+ if(world==='yard')for(let i=0;i<10;i++){
+ const x=(113*i+ticks*9)%(w+340)-150,y=i*75+Math.sin(ticks*.54+i)*14;
+ oval(x,y,100+i*15,18+i%3*5,'#c9e0d813')
+ }
+ }
+ const v=c.createRadialGradient(w/2,h/2,h*.28,w/2,h/2,w*.61);
+ v.addColorStop(0,'#09121700');v.addColorStop(1,world==='hold'?'#060811b3':'#09162376');rect(0,0,w,h,v)
+}
+function ring(x,y,radius,time){
+ const q=time%1;
+ c.save();c.beginPath();c.ellipse(x,y,radius*q,radius*.36*q,0,0,2*pi);c.lineWidth=1.5;c.globalAlpha=(1-q)*.6;c.strokeStyle='#c0e5df';c.stroke();c.restore()
+}
+function figure(x,y,type,walk=false){
+ c.save();c.translate(x,y);
+ const ghost=type==='ghost',player=type==='me',red=type==='red';
+ const base=ghost?'#d8d4bc':player?'#458b80':red?'#ac392c':(cast[type]?.[2]||'#ae8756');
+ oval(0,3,17,6,'#06131968');
+ const step=walk?Math.sin(ticks*15)*3:0;
+ rect(-8,-7,5,9+step,'#162428');rect(3,-7,5,9-step,'#162428');
+ path([[-10,-26],[10,-26],[14,-4],[0,-1],[-14,-4]],base);
+ path([[-8,-26],[5,-12],[9,-26]],ghost?'#c1b69f':'#ead8ad');
+ rect(-11,-14,22,4,ghost?'#a82825':'#382e27');
+ if(!ghost){oval(0,-43,6,5,'#141e21');oval(0,-32,13,12,'#101f24')}
+ oval(0,-30,10,10,ghost?'#fff4d8':'#e6bd8f');
+ if(!ghost)path([[-11,-31],[-10,-39],[0,-44],[12,-39],[11,-30],[4,-35]],'#141e21');
+ oval(-4,-30,1.5,2,'#161c1b');oval(4,-30,1.5,2,'#161c1b');
+ if(type==='qing'||type==='yuan'){oval(-12,-39,4,4,'#b63b2a');oval(-12,-39,2,2,'#ffd38c');path([[10,-33],[15,-22],[11,-13],[7,-20]],'#161d21')}
+ if(['han','sail'].includes(type)){path([[-7,-25],[0,-16],[7,-25]],'#aaa48a');rect(-9,-42,18,4,'#9a9480')}
+ if(type==='wu'){path([[-19,-28],[-15,2]],'#38241b',3);rect(-24,-30,12,3,'#926841')}
+ if(ghost){rect(-4,-24,8,1.7,'#b42c26');path([[-11,-39],[0,-48],[11,-39]],'#e9e0ca')}
+ if(player){path([[-9,-57],[9,-57],[0,-50]],'#ffdc88');glow(13,-15,24,'#ffcf6c68');oval(14,-14,4,6,'#ffd775')}
+ c.restore()
+}
+function houseArt([x,y,w,h,name]){
+ c.save();c.translate(x,y);
+ rect(-2,9,w+10,h+6,'#081b224a');rect(0,0,w,h,'#595449');
+ rect(5,h*.46,w-10,h*.52,'#b6ac91');
+ for(let i=16;i<w-28;i+=34){
+ rect(i,h-43,25,31,'#462f28');rect(i+3,h-40,19,24,s.night?'#ee9750':'#635146');
+ for(let j=6;j<23;j+=6)rect(i+j,h-40,2,24,'#503834');rect(i,h-32,24,2,'#4c3223')
+ }
+ rect(w/2-26,h-51,52,51,'#3e2c28');rect(w/2-20,h-44,40,44,'#714436');rect(w/2-1,h-44,2,44,'#2f2926');
+ rect(w/2-28,h-1,56,6,'#948b76');
+ roof(-14,-5,w+28,h*.63,'#263e44','#4d6060');
+ rect(w/2-35,h*.55-9,70,26,'#35291f');ink(name,w/2,h*.55+4,17);
+ lantern(w/2-42,h-38,.79);lantern(w/2+42,h-38,.79);c.restore()
+}
+function tree(x,y,k){
+ c.save();c.translate(x,y);c.scale(k,k);oval(5,0,39,15,'#0e262747');
+ path([[-6,0],[-1,-53],[7,-19],[6,0]],'#423930');
+ for(let i=0;i<25;i++){
+ let a=random()*70-35,b=random()*53-77;
+ oval(a,b,15,12,['#234844','#2e5950','#436554','#496b56'][i%4])
+ }
+ c.restore()
+}
+function yard(){
+ seed=658;
+ rect(0,0,1100,665,s.night?'#34494a':'#78917e');
+ for(let i=0;i<900;i++){
+ let x=random()*1100,y=random()*665;
+ oval(x,y,random()*5+1,1.7,random()>.6?'#e5da9b5c':'#233c3966')
+ }
+ for(let [x,y,w,h] of [[30,277,1000,54],[165,190,75,315],[474,163,76,347],[883,190,72,250],[203,395,716,50],[661,200,52,388],[624,521,221,48]]){
+ rect(x,y,w,h,s.night?'#54605c':'#a2a58e');
+ for(let a=x;a<x+w-23;a+=32)for(let b=y;b<y+h-13;b+=21){
+ rect(a,b,30,19,random()>.5?'#33484322':'#f4e7b513')
+ }
+ }
+ oval(975,551,165,126,'#655f4d');oval(975,551,157,119,grad(442,201,'#305d60','#173c48'));
+ for(let i=0;i<100;i++){
+ let x=random()*270+837,y=470+random()*162;
+ if(((x-975)/150)**2+((y-551)/109)**2<1)rect(x,y,random()*24,1,'#acc7bb55')
+ }
+ for(let i=0;i<8;i++)rect(762+i*12,516,11,55,'#795742');
+ for(const a of [[54,145,.87],[342,161,.7],[773,152,.85],[1017,425,.9],[42,543,.9],[366,611,1],[1057,272,.7],[634,618,.56]])tree(...a);
+ for(const b of buildings)houseArt(b);
+ if(!r.green)for(const [x,y] of puddles){oval(x,y,43,19,s.night?'#162f3c':'#53767a');oval(x+8,y-6,21,2,'#a3c9bf7a');oval(x-9,y+4,12,1,'#a3c9bf7a')}
+ oval(717,311,34,22,'#4a4b41');oval(717,299,32,19,'#9b9c86');oval(717,299,22,12,'#193336');
+ for(let x of [8,1075]){rect(x,0,18,665,'#263d40');rect(x+8,0,4,665,'#536258')}
+ rect(6,293,38,97,'#6e3931');ink('偏',25,325,18);ink('门',25,350,18);
+ for(let j=0;j<4;j++)ring(889+j*50,521+(j%3)*37,38,ticks*.6+j*.31);
+ if(s.day>=2){
+ for(const x of [342,767]){
+ rect(x,60,3,113,'#422c28');
+ for(let j=0;j<12;j++)rect(x-9+Math.sin(ticks*1.9+j*.3)*(j/3),63+6*j,21,6,s.day===5?'#b14b37':'#dacfb1');
+ ink(s.day===5?'寿':'奠',x+2,91,15,s.day===5?'#ffe7aa':'#655643')
+ }
+ }
+ if(s.day>=4&&has('witness')){
+ for(let x=76;x<155;x+=9)rect(x,355+Math.sin(x*.04)*5,7,2,'#d9c59d93')
+ }
+ if(!s.night&&!s.qing){oval(321,428,14,6,'#1c302f');rect(317,403,8,21,'#e4d2a4');glow(321,400,14,'#fccc76')}
+ if(!s.night&&s.qing)figure(321,426,'qing');
+ if(!s.night&&s.day===2)figure(373,275,'zhou');
+ if(!s.night&&s.day>=4)figure(504,468,'yuan');
+ if(!s.night&&s.day===3)figure(800,543,'sail');
+ if(!s.night&&[1,3].includes(s.day))figure(208,466,'han');
+ if(!s.night&&[2,4,5].includes(s.day))figure(51,341,'wu');
+ if(s.night){
+ rect(0,0,1100,665,'#03152669');
+ for(const e of r.enemies)figure(e.x,e.y,'ghost',r.blind<=0);
+ if(r.step==='paperBack'){
+ rect(169,318,107,6,'#552b26');
+ if(r.curtain)rect(169,322,107,41,'#822a27d9')
+ }
+ if(r.step==='rescue')figure(209,464,'qing')
+ }
+ for(const [x,y] of lamps){
+ if(s.night){oval(x,y,57,57,'#ffda7318');glow(x,y,74,'#ffb15255')}
+ rect(x-3,y-32,5,34,'#4c3628');lantern(x,y-28,.65)
+ }
+}
+function workshop(){
+ rect(0,0,820,490,grad(0,490,'#2c2828','#634335'));
+ for(let i=0;i<820;i+=36)rect(i,0,34,490,'#794e3944');
+ rect(0,0,820,88,'#412925');
+ for(let x=38;x<820;x+=65){rect(x,13,40,62,'#272222');rect(x+19,13,2,62,'#744938')}
+ for(const x of [70,750])lantern(x,45,1.32);
+ for(const [x,y] of [[172,166],[660,178],[670,381],[150,381]]){
+ rect(x-77,y-27,154,63,'#331f1c');rect(x-80,y-30,160,48,'#905639');
+ rect(x-69,y-26,138,37,'#a96942')
+ }
+ path([[132,169],[200,148]],'#352b26',6);path([[196,146],[224,144],[200,152]],'#1a2021');
+ rect(611,163,95,17,'#201915');rect(624,161,4,23,'#762e24');
+ for(const x of [648,691]){oval(x,373,12,17,'#c8a979');oval(x,381,8,8,'#4d3226')}
+ for(const x of [121,178]){oval(x,375,21,12,'#d5bea0');oval(x,374,15,8,x===121?'#cf4932':'#702b24')}
+ oval(410,249,90,34,'#30211d');glow(410,185,163,'#ffb65559');
+ c.save();c.translate(410,205);c.scale(2.65,2.65);
+ figure(0,0,'ghost');oval(0,-30,9,8,'#fff4d8');
+ if(r.desk===1)for(const a of [-4,4]){oval(a,-30,3,2,'#4d3627');oval(a+(r.x-410)/320,-30,1.8,1.6,'#080f11')}
+ if(r.desk>=2)rect(-12,-33,24,6,'#241a18');
+ if(r.desk>=3)for(const a of [-6,6])oval(a,1,5,2.7,'#9b3b2b');
+ if(r.desk>=4)oval(0,-36,1.6,1.6,'#be2e23');
+ c.restore()
+}
+function room(){
+ rect(0,0,780,456,grad(0,456,'#213339','#3f3430'));
+ for(let x=0;x<780;x+=28)rect(x,116,26,340,'#8b6b4c3d');
+ rect(0,10,780,104,'#482e29');
+ for(let x of [196,390,570]){
+ rect(x-72,22,144,85,'#a2a992');
+ for(let i=-72;i<=72;i+=24)rect(x+i,22,5,85,'#553b2f');
+ rect(x-72,62,144,4,'#553b2f')
+ }
+ rect(286,190,216,76,'#39271e');rect(279,180,230,70,'#80513a');rect(292,190,204,49,'#653924');
+ rect(43,227,130,156,'#53352c');rect(51,238,114,127,'#a78763');rect(61,271,91,86,'#6e3230');
+ if(r.step!=='listen'){
+ const x=r.candle,green=r.step==='green';
+ glow(x,98,176,green?'#73ef8db3':'#ffb556b8');rect(x-5,137,10,26,'#a43d2d');oval(x,132,5,10+Math.sin(ticks*8)*2,green?'#7affa3':'#ffd88d');
+ const d=Math.sin(ticks*9)*3;
+ oval(x+36,73+d,14,19,'#162429ce');
+ for(let i=0;i<4;i++)oval(x+26+i*7,57+d,3,12+i%2*6,'#142128db');
+ if(green){figure(700,280,'qing');oval(shadowX(),226,37,36,'#071119e6');glow(shadowX(),226,64,'#010913df')}
+ }else{
+ rect(0,0,780,456,'#08121e6b');
+ for(let j=0;j<3;j++){c.beginPath();c.arc(733,260,24+j*13+Math.sin(ticks*5)*6,pi*.7,pi*1.3);c.strokeStyle='#dec795';c.stroke()}
+ }
+}
+function altar(){
+ rect(0,0,800,470,'#352823');
+ for(let y=10;y<470;y+=20)rect(0,y,800,17,'#674734');
+ rect(0,0,800,94,'#702f27');rect(0,291,800,177,'#101f203c');
+ for(let i=0;i<8;i++){
+ const x=i<4?27:774,y=138+(i%4)*82;
+ oval(x,y,19,26,'#13181bee');oval(x,y-26,14,16,'#151619');
+ if(r.fed.length>i%4)for(let a of [-5,5])oval(x+a+(r.x>x?3:-3),y-27,2,1.5,'#f6cb96')
+ }
+ for(let i=0;i<4;i++){
+ const x=145+170*i;
+ for(let a of [-33,33])rect(x+a,125,3,165,'#ed8c61');
+ rect(x-55,92,110,47,'#3b231e');rect(x-52,87,104,34,'#97503b');
+ oval(x,101,28,7,'#e9d6af');oval(x,94,14,9,r.fed.includes(i)?'#6ca49b':'#a53d27');
+ rect(x,36,2,53,'#c59056');
+ const h=(i===s.hungry&&!r.fed.includes(i))?24:6;
+ glow(x,33,h*2,'#ff9e3bb8');oval(x,34,h/3,h+Math.sin(ticks*7)*2,'#ffc85a')
+ }
+}
+function lake(){
+ rect(0,0,920,570,grad(0,570,'#112735','#32565a'));seed=626;
+ for(let i=0;i<270;i++)rect(random()*894+Math.sin(ticks+i)*5,random()*570,random()*31+4,1.5,'#a7bebb35');
+ for(let i=0;i<26;i++)oval(random()*960+Math.sin(ticks*.4+i)*36,random()*520,random()*210,random()*22,'#d2dec714');
+ rect(194,510,305,53,'#674639');for(let i=200;i<497;i+=24)rect(i,510,2,53,'#402f28');
+ if(r.move||r.still<.8){ring(r.x,r.y+4,67,ticks*1.35);ring(r.x,r.y+4,64,ticks*1.35+.5)}
+ if(r.step==='lights'){
+ for(let i=0;i<3;i++){
+ const x=190+270*i;
+ rect(x-2,70,4,68,'#332a27');lantern(x,62,1.45);
+ for(let j=0;j<25;j++){
+ const dx=r.still<.65?Math.sin(j+ticks*9)*20:(i===s.lamp?0:(i===0?1:-1)*j*1.7);
+ rect(x-7+dx,145+j*3,14+Math.sin(j)*6,2,'#ff9676b0')
+ }
+ }
+ }
+ if(r.step==='three'||r.step==='four'){
+ for(let j=0;j<12;j++)rect(613+Math.sin(ticks*2+j)*6,184+j*3,20-j,2,'#ca51458c');
+ ring(627,184,52,ticks*.6);figure(627,178+Math.sin(ticks*2)*2,'red')
+ }
+ if(r.step==='four'){oval(457,81,79,22,'#844e34');figure(457,82,'yuan')}
+ if(r.step==='return3')figure(465,524,'zhou');
+ if(r.step==='iron'){oval(460,64,53,16,'#482f2a');oval(460,58,47,11,'#886041');rect(449,50,25,12,'#d7c492')}
+}
+function draw(){
+ const [w,h]=size($('view'));if(!w||!h)return;
+ const [mw,mh]=bounds[world],z=Math.min(1.8,Math.max(Math.min(w/mw,h/mh),Math.min(1.15,Math.max(.74,Math.min(w/720,h/450),w<h?h/mh:0))));
+ const width=w/z,height=h/z;
+ const x=mw<=width?(mw-width)/2:clamp(r.x-width/2,0,mw-width);
+ const y=mh<=height?(mh-height)/2:clamp(r.y-height/2,0,mh-height);
+ camera={x,y,zoom:z};
+ rect(0,0,w,h,'#0b191d');
+ c.save();c.scale(z,z);c.translate(-x,-y);c.beginPath();c.rect(0,0,mw,mh);c.clip();
+ if(world==='hold')hold();else if(world==='yard')yard();else if(world==='shop')workshop();else if(world==='lake')lake();else if(world==='room')room();else altar();
+ air(mw,mh);
+ if(route.length){c.setLineDash([4,7]);path([[r.x,r.y],...route.map(q=>[q.x,q.y])],'#ffdd8caa',2);c.setLineDash([])}
+ if(world==='lake'){oval(r.x,r.y,39,17,'#342922');oval(r.x,r.y-5,34,12,'#845336');if(['two','three'].includes(r.step))figure(r.x+21,r.y-4,'yuan')}
+ if(s.night&&world==='yard'){const g=c.createRadialGradient(r.x,r.y,60,r.x,r.y,392);g.addColorStop(0,'#ffdf900d');g.addColorStop(1,'#000b1866');rect(0,0,mw,mh,g)}
+ if(r.step==='escape'&&r.carry)figure(r.x+23,r.y+9,'qing',r.move);
+ if(r.green){
+ for(const [gx,gy] of [[694,450],[416,375],[180,370],[66,345]]){
+ glow(gx,gy-18,45,'#72ef93aa');oval(gx,gy-18,7,12,'#b4e494')
+ }
+ }
+ if(world==='hold'){c.save();c.translate(r.x,r.y);c.scale(.81,.81);figure(0,0,'me',r.move);c.restore()}else figure(r.x,r.y,'me',r.move);
+ if(r.immune>.5)oval(r.x,r.y-19,19,25,'#d22f2233');
+ const near=nearest();
+ for(const p of spots){
+ const active=near===p||focusId===p.id;
+ const pw=p.label.length*17+21;
+ const px=world==='hold'&&p.x>=x&&p.x<=x+width?clamp(p.x,Math.max(x,0)+pw/2+5,Math.min(x+width,mw)-pw/2-5):clamp(p.x,pw/2+5,mw-pw/2-5);
+ const py=Math.max(17,p.y-(world==='altar'&&p.id!=='door'?92:56));
+ oval(p.x,p.y,12+Math.sin(ticks*3)*2,5,p.done?'#7ca59b':'#f8d686a1');
+ rect(px-pw/2,py-14,pw,27,active?'#9a4635':'#112729ed');
+ rect(px-pw/2,py+12,pw,2,p.done?'#63938b':'#d6a562');
+ ink(p.label,px,py,16,p.done?'#a8c6bb':'#fff0c7','Microsoft YaHei,sans-serif')
+ }
+ c.restore();
+ const dest=spots.find(p=>p.id===focusId)||(spots.length===1?spots[0]:null);
+ if(dest){
+ const ax=(dest.x-x)*z,ay=(dest.y-y)*z;
+ if(ax<0||ay<0||ax>w||ay>h){
+ const bx=clamp(ax,50,w-50),by=clamp(ay,26,h-26);
+ oval(bx,by,44,16,'#122024df');ink(dest.label,bx,by,13)
+ }
+ }
+}
+let last=0,drawPending=true;
+function frame(now){
+ const dt=Math.min(.06,(now-last)/1000);last=now;
+ if(s&&world!=='title'&&!modal){
+ ticks+=dt;
+ if(tipTime>0){tipTime-=dt;if(tipTime<=0)$('tip').style.opacity=0}
+ update(dt);hud()
+ }
+ if(s&&world!=='title'&&(!modal||drawPending)){draw();drawPending=false}
+ requestAnimationFrame(frame)
+}
+addEventListener('resize',()=>{if(world==='title')drawTitle();else draw()});
+showTitle();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
